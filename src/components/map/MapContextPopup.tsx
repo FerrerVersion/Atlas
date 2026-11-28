@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Popup, useMapEvents } from 'react-leaflet'
-import { Flag, MapPin, Navigation2, Plus, Search } from 'lucide-react'
+import { Flag, MapPin, Navigation2, Plus, Search, Star } from 'lucide-react'
 import { placeFromMap, pointPlace } from '@/features/geocoding/placeFromMap'
 import { useAppStore } from '@/store/useAppStore'
 import { useNavStore } from '@/store/useNavStore'
@@ -30,7 +30,7 @@ export function MapContextPopup() {
 
   if (!point) return null
 
-  const act = (kind: 'origin' | 'destination' | 'stop' | 'info') => {
+  const act = (kind: 'origin' | 'destination' | 'stop' | 'info' | 'favorite') => {
     const p = point
     // El clic «sobrante» que Leaflet recibe del botón llega casi a la vez: basta un margen corto.
     ignoreUntil.current = performance.now() + 120
@@ -39,6 +39,17 @@ export function MapContextPopup() {
     const place = pointPlace(p.lat, p.lng)
     placeFromMap(p.lat, p.lng).then((named) => useAppStore.getState().updatePlace(named))
     const st = useAppStore.getState()
+    if (kind === 'favorite') {
+      // El nombre lo pone el usuario; la dirección real (Nominatim) se añade al llegar.
+      st.openFavoriteDialog({ lat: p.lat, lng: p.lng, kind: place.kind, kindLabel: place.kindLabel })
+      placeFromMap(p.lat, p.lng).then((named) => {
+        const d = useAppStore.getState().favoriteDraft
+        if (d && d.mode === 'create' && d.lat === p.lat && d.lng === p.lng && !d.address) {
+          useAppStore.setState({ favoriteDraft: { ...d, address: named.address ?? (named.name !== place.name ? named.name : undefined) } })
+        }
+      })
+      return
+    }
     if (kind === 'info') {
       st.selectPlace(place, { fly: false })
       st.setPanelTab('explore')
@@ -69,6 +80,9 @@ export function MapContextPopup() {
         </button>
         <button type="button" role="menuitem" className={item} onClick={() => act('stop')}>
           <Plus className="h-4 w-4 text-sky-500" /> Añadir como parada
+        </button>
+        <button type="button" role="menuitem" className={item} onClick={() => act('favorite')}>
+          <Star className="h-4 w-4 text-amber-500" /> Guardar como favorito
         </button>
         <button type="button" role="menuitem" className={item} onClick={() => act('info')}>
           <Search className="h-4 w-4 text-slate-600 dark:text-slate-400" /> ¿Qué hay aquí?

@@ -3,6 +3,7 @@ import { Button, IconButton } from '@/components/ui/Button'
 import { PlaceIcon } from '@/components/search/SearchResults'
 import { loadRoadsForBBox } from '@/hooks/useRoadAutoLoader'
 import { bboxAround } from '@/utils/geometry'
+import { favoriteForPlace } from '@/features/favorites/favorites'
 import { useAppStore } from '@/store/useAppStore'
 
 /** Ficha del lugar seleccionado con su nombre real, tipo, dirección y acciones. */
@@ -10,7 +11,7 @@ export function PlaceCard() {
   const place = useAppStore((s) => s.selectedPlace)
   const favorites = useAppStore((s) => s.favorites)
   if (!place) return null
-  const fav = favorites.some((f) => f.id === place.id)
+  const fav = favoriteForPlace(favorites, place)
   const s = () => useAppStore.getState()
 
   const loadRoads = async () => {
@@ -54,8 +55,13 @@ export function PlaceCard() {
             {place.lat.toFixed(5)}, {place.lng.toFixed(5)} <Copy className="h-3 w-3" />
           </button>
         </div>
-        <IconButton label={fav ? 'Quitar de favoritos' : 'Guardar en favoritos'} size="sm" onClick={() => s().toggleFavorite(place)}>
-          <Star className={`h-4 w-4 ${fav ? 'fill-amber-400 text-amber-400' : ''}`} />
+        <IconButton
+          label={fav ? `Editar favorito «${fav.name}»` : 'Guardar en favoritos'}
+          size="sm"
+          active={!!fav}
+          onClick={() => (fav ? s().editFavorite(fav.id) : s().openFavoriteDialog(place))}
+        >
+          <Star className={`h-4 w-4 ${fav ? 'fill-current' : ''}`} />
         </IconButton>
         <IconButton label="Cerrar ficha" size="sm" onClick={() => s().selectPlace(null)}>
           <X className="h-4 w-4" />

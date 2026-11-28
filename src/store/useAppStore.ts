@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { favoriteForPlace, MAX_FAVORITES, newFavoriteId, type Favorite } from '@/features/favorites/favorites'
 import { persist, type PersistStorage, type StorageValue } from 'zustand/middleware'
 import type { Place } from '@/features/geocoding/geocodingService'
 import type { POI, PoiCategory } from '@/features/poi/poiTypes'
@@ -13,6 +14,17 @@ import { useNavStore } from './useNavStore'
 export interface Waypoint {
   id: string
   place: Place | null
+}
+
+/** Datos del diálogo de favorito (guardar uno nuevo o editar uno existente). */
+export interface FavoriteDraft {
+  mode: 'create' | 'edit'
+  id?: string
+  name: string
+  lat: number
+  lng: number
+  address?: string
+  source?: Favorite['source']
 }
 
 export type UiMode = 'light' | 'dark' | 'system'
@@ -34,6 +46,8 @@ export interface RallyPrefs {
   theme: RallyTheme
   night: boolean
   clean: boolean
+  /** Ventana con el mapa en lugar de la columna de datos. */
+  map: boolean
 }
 
 export interface Toast {
@@ -64,7 +78,9 @@ export interface AppState {
   autoLoadRoads: boolean
   /** Pedir la ubicación y centrar el mapa al abrir la web. */
   navPrefs: NavPrefs
-  favorites: Place[]
+  favorites: Favorite[]
+  /** Marcadores de favoritos en el mapa. */
+  showFavorites: boolean
   history: Place[]
   lastView: MapView
 
@@ -98,7 +114,7 @@ export interface AppState {
   // Acciones
   setTheme: (id: string) => void
   setUiMode: (m: UiMode) => void
-  setPref: <K extends 'autoNightTheme' | 'showLabels' | 'autoLoadRoads'>(k: K, v: AppState[K]) => void
+  setPref: <K extends 'autoNightTheme' | 'showLabels' | 'autoLoadRoads' | 'showFavorites'>(k: K, v: AppState[K]) => void
   setNavPrefs: (p: Partial<NavPrefs>) => void
   setPanelTab: (t: PanelTab) => void
   setSheetExpanded: (v: boolean) => void
@@ -132,8 +148,18 @@ export interface AppState {
   /** Inicia la navegación y recoge el panel (el avance vive en useNavStore). */
   startNavigation: () => void
 
-  toggleFavorite: (p: Place) => void
-  isFavorite: (id: string) => boolean
+  /** Diálogo para guardar o editar un favorito (null = cerrado). Sesión. */
+  favoriteDraft: FavoriteDraft | null
+  /** Favorito cuya ubicación se está cambiando (mueve el mapa hasta el punto). Sesión. */
+  relocatingFavoriteId: string | null
+  /** Abre el diálogo para guardar un lugar (o editarlo si ya es favorito). */
+  openFavoriteDialog: (p: { id?: string; name?: string; lat: number; lng: number; address?: string; kind?: Place['kind']; kindLabel?: string }) => void
+  editFavorite: (id: string) => void
+  closeFavoriteDialog: () => void
+  addFavorite: (f: { name: string; lat: number; lng: number; address?: string; source?: Favorite['source'] }) => Favorite
+  updateFavorite: (id: string, patch: Partial<Pick<Favorite, 'name' | 'lat' | 'lng' | 'address'>>) => void
+  removeFavorite: (id: string) => void
+  setRelocatingFavorite: (id: string | null) => void
   clearHistory: () => void
 
   notify: (text: string, kind?: Toast['kind']) => void
@@ -145,7 +171,7 @@ let toastId = 0
 /** Campos que se guardan en el navegador (preferencias del usuario). */
 type PersistedPrefs = Pick<
   AppState,
-  'themeId' | 'uiMode' | 'autoNightTheme' | 'showLabels' | 'autoLoadRoads' | 'navPrefs' | 'favorites' | 'history' | 'lastView'
+  'themeId' | 'uiMode' | 'autoNightTheme' | 'showLabels' | 'autoLoadRoads' | 'navPrefs' | 'favorites' | 'showFavorites' | 'history' | 'lastView'
 >
 
 /**
@@ -200,9 +226,12 @@ export const useAppStore = create<AppState>()(
         avoidHighways: false,
         voice: false,
         cameraView: 'heading',
-        rally: { theme: 'red', night: false, clean: false },
+        rally: { theme: 'red', night: false, clean: false, map: false },
       },
       favorites: [],
+      showFavorites: true,
+      favoriteDraft: null,
+      relocatingFavoriteId: null,
       history: [],
       lastView: { lat: 39.4699, lng: -0.3763, zoom: 13 },
 
@@ -324,13 +353,39 @@ export const useAppStore = create<AppState>()(
         set({ sheetExpanded: false })
       },
 
-      toggleFavorite: (p) =>
+      openFavoriteDialog: (p) => {
+        const existing = favoriteForPlace(get().favorites, p)
+        if (existing) return get().editFavorite(existing.id)
+        set({
+          favoriteDraft: {
+            mode: 'create',
+            name: p.name ?? '',
+            lat: p.lat,
+            lng: p.lng,
+            address: p.address,
+            source: { placeId: p.id, kind: p.kind, kindLabel: p.kindLabel },
+          },
+        })
+      },
+      editFavorite: (id) => {
+        const f = get().favorites.find((x) => x.id === id)
+        if (f) set({ favoriteDraft: { mode: 'edit', id: f.id, name: f.name, lat: f.lat, lng: f.lng, address: f.address, source: f.source } })
+      },
+      closeFavoriteDialog: () => set({ favoriteDraft: null }),
+      addFavorite: (f) => {
+        const now = Date.now()
+        const fav: Favorite = { id: newFavoriteId(now), name: f.name, lat: f.lat, lng: f.lng, address: f.address, createdAt: now, updatedAt: now, source: f.source }
+        set((s) => ({ favorites: [fav, ...s.favorites].slice(0, MAX_FAVORITES) }))
+        return fav
+      },
+      updateFavorite: (id, patch) =>
+        set((s) => ({ favorites: s.favorites.map((f) => (f.id === id ? { ...f, ...patch, updatedAt: Date.now() } : f)) })),
+      removeFavorite: (id) =>
         set((s) => ({
-          favorites: s.favorites.some((f) => f.id === p.id)
-            ? s.favorites.filter((f) => f.id !== p.id)
-            : [{ ...p, distanceMeters: undefined }, ...s.favorites],
+          favorites: s.favorites.filter((f) => f.id !== id),
+          relocatingFavoriteId: s.relocatingFavoriteId === id ? null : s.relocatingFavoriteId,
         })),
-      isFavorite: (id) => get().favorites.some((f) => f.id === id),
+      setRelocatingFavorite: (relocatingFavoriteId) => set({ relocatingFavoriteId, sheetExpanded: false }),
       clearHistory: () => set({ history: [] }),
 
       notify: (text, kind = 'info') => {
@@ -353,6 +408,7 @@ export const useAppStore = create<AppState>()(
         autoLoadRoads: s.autoLoadRoads,
         navPrefs: s.navPrefs,
         favorites: s.favorites,
+        showFavorites: s.showFavorites,
         history: s.history,
         lastView: s.lastView,
       }),

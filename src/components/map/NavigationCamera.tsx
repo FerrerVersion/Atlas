@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useMap, useMapEvents } from 'react-leaflet'
 import L from 'leaflet'
-import { applyH, cameraLayout, containerToScreenH, invertH, MAX_TILT, NAV_TILT, type CameraLayout, type CameraPose, type Homography } from '@/features/map/camera'
+import { applyH, cameraLayout, containerToScreenH, invertH, MAX_TILT, NAV_TILT, type CameraLayout, type CameraPose, type Homography, type ScreenRect } from '@/features/map/camera'
 import { prefersReducedMotion, userIcon } from '@/features/map/mapUtils'
 import { angleDiff, norm, stepBearing, stepScalar } from '@/features/navigation/heading'
 import { cameraState, publishPose, setCameraCommandHandler } from '@/features/navigation/cameraState'
@@ -216,14 +216,31 @@ class CameraEngine {
     return animating
   }
 
+  /**
+   * Zona de la pantalla donde se ve el mapa: la marca un elemento con `data-camera-window`
+   * (p. ej. la parte libre a la derecha del panel de navegación en horizontal). Sin él, la
+   * pantalla entera.
+   */
+  private mapWindow(): ScreenRect | undefined {
+    if (!useNavStore.getState().navigation.active) return undefined
+    const el = document.querySelector<HTMLElement>('[data-camera-window]')
+    if (!el) return undefined
+    const r = el.getBoundingClientRect()
+    const v = this.viewport.getBoundingClientRect()
+    if (r.width < 40 || r.height < 40) return undefined
+    return { x: r.left - v.left, y: r.top - v.top, width: r.width, height: r.height }
+  }
+
   private applyLayout() {
     const v = { width: this.viewport.clientWidth, height: this.viewport.clientHeight }
     if (!v.width || !v.height) return
-    const layout = cameraLayout(v, this.pose)
+    const layout = cameraLayout(v, this.pose, this.mapWindow())
     const prev = this.layout
     this.layout = layout
     if (layout.identity) {
       this.exitTransformed()
+      // Plano: se conserva el ancla (centrarOn la usa para la ventana del mapa).
+      this.layout = layout
       return
     }
     if (!this.transformed) this.enterTransformed()
@@ -271,10 +288,14 @@ class CameraEngine {
     this.layout = null
   }
 
-  /** Coloca la posición en el centro del contenedor (el foco de la cámara). */
+  /**
+   * Coloca la posición en el foco de la cámara: el centro del contenedor si está girado (el
+   * contenedor ya se coloca sobre el ancla) o, con el mapa plano, el ancla de la ventana.
+   */
   private centerOn(pos: LatLngTuple) {
     const p = this.map.latLngToContainerPoint(pos)
-    const offset = p.subtract(this.map.getSize().divideBy(2))
+    const focus = this.transformed || !this.layout ? this.map.getSize().divideBy(2) : L.point(this.layout.anchor.x, this.layout.anchor.y)
+    const offset = p.subtract(focus)
     // panBy desplaza el plano unos píxeles (barato); panTo reiniciaría la vista cada vez.
     if (Math.abs(offset.x) + Math.abs(offset.y) >= 0.5) this.map.panBy(offset, { animate: false })
   }

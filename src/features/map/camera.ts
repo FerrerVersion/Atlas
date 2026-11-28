@@ -62,34 +62,51 @@ const normBearing = (b: number) => {
   return n > 180 ? n - 360 : n
 }
 
+/** Zona de la pantalla donde se ve el mapa (p. ej. a la derecha de un panel lateral). */
+export interface ScreenRect {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+/** Punto de la pantalla donde queda el foco (el usuario): centrado en la ventana del mapa. */
+export function anchorFor(v: Viewport, tilt: number, win?: ScreenRect): { x: number; y: number } {
+  const r = win ?? { x: 0, y: 0, width: v.width, height: v.height }
+  return { x: r.x + r.width / 2, y: r.y + r.height * anchorYFor(tilt) }
+}
+
 /**
- * Distancia máxima (px de mapa) desde el foco que se ve en pantalla con esa pose.
- * Con inclinación, el borde superior visible (bajo la niebla) está mucho más lejos.
+ * Distancia máxima (px de mapa) desde el foco que se ve en pantalla con esa pose: se
+ * proyectan al plano del mapa las cuatro esquinas de la pantalla (con inclinación, el
+ * borde superior visible es el de la niebla del horizonte, mucho más lejos).
  */
-export function visibleRadius(v: Viewport, tilt: number): number {
-  const ay = v.height * anchorYFor(tilt)
+export function visibleRadius(v: Viewport, tilt: number, anchor = anchorFor(v, tilt)): number {
   const d = perspectiveFor(v)
   const th = (Math.max(0, Math.min(tilt, MAX_TILT)) * Math.PI) / 180
   const s = Math.sin(th)
   const c = Math.cos(th)
-  // Punto de pantalla a `h` px por encima del foco → distancia sobre el plano del mapa.
-  const ground = (h: number) => (h * d) / Math.max(1, d * c - h * s)
-  const halfWidthAt = (y: number) => (v.width / 2) * ((d + y * s) / d)
   const topVisible = tilt > 0 ? v.height * HORIZON_FRACTION : 0
-  const ahead = ground(ay - topVisible)
-  const behind = ((v.height - ay) * d) / (d * c + (v.height - ay) * s)
-  const top = Math.hypot(halfWidthAt(ahead), ahead)
-  const bottom = Math.hypot(halfWidthAt(-behind), behind)
-  return Math.max(top, bottom)
+  let max = 0
+  for (const sx of [0, v.width]) {
+    for (const sy of [topVisible, v.height]) {
+      const dy = anchor.y - sy // > 0: por encima del foco (por delante)
+      // Distancia sobre el plano del mapa hacia delante (o detrás) de ese punto de pantalla.
+      const ahead = dy >= 0 ? (dy * d) / Math.max(1, d * c - dy * s) : (dy * d) / (d * c - dy * s)
+      const across = (sx - anchor.x) * ((d + ahead * s) / d)
+      max = Math.max(max, Math.hypot(across, ahead))
+    }
+  }
+  return max
 }
 
-export function cameraLayout(v: Viewport, pose: CameraPose): CameraLayout {
-  const anchor = { x: v.width / 2, y: v.height * anchorYFor(pose.tilt) }
+export function cameraLayout(v: Viewport, pose: CameraPose, win?: ScreenRect): CameraLayout {
+  const anchor = anchorFor(v, pose.tilt, win)
   if (isIdentityPose(pose)) {
     return { size: 0, anchor, left: 0, top: 0, perspective: 0, transform: '', identity: true }
   }
   // Tamaño redondeado a 128 px: no se redimensiona el mapa por cambios mínimos de pose.
-  const size = Math.ceil((2 * visibleRadius(v, pose.tilt) + MARGIN) / 128) * 128
+  const size = Math.ceil((2 * visibleRadius(v, pose.tilt, anchor) + MARGIN) / 128) * 128
   const perspective = perspectiveFor(v)
   return {
     size,

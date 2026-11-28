@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowDown, ArrowUp, ArrowUpDown, GripVertical, LocateFixed, Plus, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpDown, GripVertical, LocateFixed, Plus, Star, X } from 'lucide-react'
 import { PlaceAutocomplete } from '@/components/search/PlaceAutocomplete'
 import { Button, IconButton } from '@/components/ui/Button'
 import type { Place } from '@/features/geocoding/geocodingService'
@@ -55,6 +55,11 @@ function WaypointRow({ wp, index, total }: { wp: Waypoint; index: number; total:
         {isFirst && (
           <IconButton label="Usar mi ubicación como origen" size="sm" onClick={useMyLocation}>
             <LocateFixed className="h-4 w-4" />
+          </IconButton>
+        )}
+        {wp.place && (
+          <IconButton label={`Guardar ${label.toLowerCase()} en favoritos`} size="sm" onClick={() => s().openFavoriteDialog(wp.place!)}>
+            <Star className="h-4 w-4" />
           </IconButton>
         )}
         <IconButton label={`Subir ${label}`} size="sm" disabled={isFirst} onClick={() => s().moveWaypoint(index, index - 1)}>

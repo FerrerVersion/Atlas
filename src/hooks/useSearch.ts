@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { Place } from '@/features/geocoding/geocodingService'
 import { hasCachedRemote, searchInstant, searchPlaces } from '@/features/search/searchService'
 import { isAbortError } from '@/utils/http'
+import { favoriteToPlace } from '@/features/favorites/favorites'
 import { useAppStore } from '@/store/useAppStore'
 
 /** Espera antes de consultar al servidor mientras se escribe. */
@@ -22,7 +23,7 @@ export function useSearch(query: string, submitNonce = 0) {
 
   const opts = () => {
     const { lastView, pois, favorites, history } = useAppStore.getState()
-    return { near: { lat: lastView.lat, lng: lastView.lng }, pois, saved: [...favorites, ...history] }
+    return { near: { lat: lastView.lat, lng: lastView.lng }, pois, saved: [...favorites.map(favoriteToPlace), ...history] }
   }
   // Fase 1: cálculo síncrono y barato en cada tecla.
   const instant = useMemo(() => (q.length >= 2 ? searchInstant(q, opts()) : []), [q])

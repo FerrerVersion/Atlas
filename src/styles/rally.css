@@ -115,6 +115,11 @@
   outline: 2px solid var(--ra);
   outline-offset: 2px;
 }
+.rally-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  border-style: dashed;
+}
 .rally-btn.is-exit {
   color: #ff6b6b;
 }
@@ -364,6 +369,40 @@
 .rally-alert b {
   font-size: clamp(1.2rem, 6vh, 2.4rem);
   color: var(--ra);
+}
+
+/* Con mapa: el fondo lo pintan los paneles y la ventana deja ver (y tocar) el mapa real. */
+.rally.has-map {
+  background: transparent;
+  pointer-events: none;
+}
+.rally.has-map > *,
+.rally.has-map .rally-body > section:not(.rally-mapwin) {
+  pointer-events: auto;
+  background: var(--rb);
+}
+.rally.has-map .rally-body {
+  pointer-events: none;
+  background: transparent;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.2fr) minmax(0, 1.3fr);
+}
+.rally-mapwin {
+  position: relative;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px var(--rl);
+}
+.rally-mapchip {
+  position: absolute;
+  top: 0.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: var(--rb);
+  border: 1px solid var(--rl);
+  color: var(--rt);
+  font-size: 0.8rem;
+  white-space: nowrap;
 }
 
 /* Avisos de la app: abajo a la izquierda, sin tapar la curva ni la velocidad. */

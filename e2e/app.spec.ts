@@ -882,7 +882,7 @@ test.describe('Modo Rally', () => {
     await expect(rally).toHaveClass(/is-night/)
     // Se recuerdan tras recargar (preferencias).
     const prefs = await page.evaluate(() => JSON.parse(localStorage.getItem('atlas-nav:prefs')!).state.navPrefs.rally)
-    expect(prefs).toEqual({ theme: 'yellow', night: true, clean: true })
+    expect(prefs).toEqual({ theme: 'yellow', night: true, clean: true, map: false })
 
     await page.getByRole('button', { name: 'Salir del modo rally' }).click()
     await expect(rally).toHaveCount(0)
@@ -946,5 +946,238 @@ test.describe('Modo Rally', () => {
       await expect(page.getByTestId('rally')).toBeVisible()
       await expect(page.getByTestId('rally-rerouting')).toHaveCount(0)
     })
+  })
+})
+
+test.describe('favoritos con nombre propio', () => {
+  test('guardar desde el mapa, validar, duplicado, editar, buscar, mover, ocultar, recargar, ir y eliminar', async ({ page }) => {
+    test.setTimeout(60_000)
+    await page.goto('/')
+    const box = (await page.locator('.leaflet-container').boundingBox())!
+    const saveFromMap = async (fx: number, fy: number) => {
+      // Ritmo humano: el menú ignora a propósito el clic sobrante de su propio botón (~0,1 s).
+      await page.waitForTimeout(250)
+      await page.mouse.click(box.x + box.width * fx, box.y + box.height * fy)
+      // El menú se abre con una pequeña animación (y Leaflet lo reencuadra): se espera a verlo.
+      await expect(page.getByRole('menu', { name: 'Acciones del punto' })).toBeVisible()
+      await page.waitForTimeout(300)
+      await page.getByRole('menuitem', { name: 'Guardar como favorito' }).click()
+      await expect(page.getByRole('dialog', { name: 'Guardar en favoritos' })).toBeVisible()
+    }
+    const name = page.getByLabel('Nombre del lugar')
+
+    // Crear: el nombre es obligatorio.
+    await saveFromMap(0.6, 0.4)
+    await expect(page.getByTestId('favorite-coords')).toHaveText(/^-?\d+\.\d{5}, -?\d+\.\d{5}$/)
+    await page.getByRole('button', { name: 'Guardar', exact: true }).click()
+    await expect(page.getByText('Escribe un nombre para el lugar.')).toBeVisible()
+    await name.fill('Casa')
+    await page.getByRole('button', { name: 'Guardar', exact: true }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(page.getByText('Guardado en favoritos: Casa')).toBeVisible()
+    await expect(page.locator('.fav-mk')).toHaveCount(1)
+
+    // Duplicado: se avisa y hay que confirmarlo (no se pierde nada).
+    await saveFromMap(0.45, 0.35)
+    await name.fill('casa')
+    await page.getByRole('button', { name: 'Guardar', exact: true }).click()
+    await expect(page.getByText(/Ya tienes un favorito llamado «Casa»/)).toBeVisible()
+    await page.getByRole('button', { name: 'Guardar igualmente' }).click()
+    await expect(page.locator('.fav-mk')).toHaveCount(2)
+
+    // Lista: editar el nombre y buscar.
+    await openTab(page, 'Guardado')
+    const expand = page.getByRole('button', { name: 'Expandir panel' })
+    if (await expand.isVisible()) await expand.click()
+    await expect(page.getByTestId('favorite-row')).toHaveCount(2)
+    await page.getByRole('button', { name: 'Editar casa', exact: true }).click()
+    await expect(page.getByRole('dialog', { name: 'Editar favorito' })).toBeVisible()
+    await name.fill('Trabajo')
+    await page.getByRole('button', { name: 'Guardar', exact: true }).click()
+    await page.getByPlaceholder('Buscar por nombre').fill('trab')
+    await expect(page.getByTestId('favorite-row')).toHaveCount(1)
+    await expect(page.getByTestId('favorite-row')).toContainText('Trabajo')
+    await page.getByPlaceholder('Buscar por nombre').fill('')
+
+    // Cambiar la ubicación: se mueve el mapa y se guarda el centro.
+    const before = await page.evaluate(() => JSON.parse(localStorage.getItem('atlas-nav:prefs')!).state.favorites.find((f: { name: string }) => f.name === 'Trabajo'))
+    await page.getByRole('button', { name: 'Cambiar la ubicación de Trabajo' }).click()
+    await expect(page.getByRole('region', { name: 'Cambiar la ubicación del favorito' })).toBeVisible()
+    await page.waitForTimeout(1500)
+    const b2 = (await page.locator('.leaflet-container').boundingBox())!
+    await page.mouse.move(b2.x + b2.width * 0.5, b2.y + b2.height * 0.3)
+    await page.mouse.down()
+    await page.mouse.move(b2.x + b2.width * 0.5 + 80, b2.y + b2.height * 0.3 + 60, { steps: 6 })
+    await page.mouse.up()
+    await page.getByRole('button', { name: 'Guardar aquí' }).click()
+    await expect(page.getByText('Ubicación de «Trabajo» actualizada.')).toBeVisible()
+    const after = await page.evaluate(() => JSON.parse(localStorage.getItem('atlas-nav:prefs')!).state.favorites.find((f: { name: string }) => f.name === 'Trabajo'))
+    expect(Math.abs(after.lat - before.lat) + Math.abs(after.lng - before.lng)).toBeGreaterThan(0.0001)
+    expect(after.updatedAt).toBeGreaterThanOrEqual(before.updatedAt)
+
+    // Ocultar y mostrar los marcadores.
+    await openTab(page, 'Guardado')
+    if (await expand.isVisible()) await expand.click()
+    await page.getByRole('button', { name: 'Ocultar favoritos en el mapa' }).click()
+    await expect(page.locator('.fav-mk')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Mostrar favoritos en el mapa' }).click()
+    await expect(page.locator('.fav-mk')).toHaveCount(2)
+
+    // Recargar: siguen ahí, con su nombre.
+    await page.reload()
+    await openTab(page, 'Guardado')
+    if (await expand.isVisible()) await expand.click()
+    await expect(page.getByTestId('favorite-row')).toHaveCount(2)
+    await expect(page.getByTestId('favorite-row').filter({ hasText: 'Trabajo' })).toBeVisible()
+
+    // Ir: el favorito es el destino de la ruta, con su nombre propio.
+    await page.getByRole('button', { name: 'Ir a Trabajo' }).click()
+    await expect(page.getByRole('combobox', { name: 'Destino' })).toHaveValue('Trabajo')
+
+    // Eliminar (con confirmación).
+    await openTab(page, 'Guardado')
+    if (await expand.isVisible()) await expand.click()
+    await page.getByRole('button', { name: 'Eliminar Trabajo' }).click()
+    await page.getByRole('group', { name: 'Eliminar Trabajo' }).getByRole('button', { name: 'Eliminar' }).click()
+    await expect(page.getByTestId('favorite-row')).toHaveCount(1)
+  })
+
+  test('datos guardados dañados: la app arranca y conserva los favoritos válidos', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        'atlas-nav:prefs',
+        JSON.stringify({ state: { favorites: [{ id: 'a', name: 'Casa', lat: 39.42, lng: -0.79, createdAt: 1, updatedAt: 1 }, { name: 7 }, null, { id: 'b', name: 'Lejos', lat: 999, lng: 0 }] }, version: 1 }),
+      )
+    })
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    await page.goto('/')
+    await openTab(page, 'Guardado')
+    const expand = page.getByRole('button', { name: 'Expandir panel' })
+    if (await expand.isVisible()) await expand.click()
+    await expect(page.getByTestId('favorite-row')).toHaveCount(1)
+    await expect(page.getByTestId('favorite-row')).toContainText('Casa')
+    expect(errors).toEqual([])
+  })
+})
+
+test.describe('navegación en horizontal', () => {
+  test.use({ permissions: [] })
+  test('girar el teléfono durante la ruta reorganiza la vista sin perder la ruta, el destino ni el avance', async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 915 })
+    await page.goto('/')
+    await openTab(page, 'Ajustes')
+    await page.getByRole('button', { name: /Cargar demo offline/ }).click()
+    await openTab(page, 'Ruta')
+    await page.getByRole('combobox', { name: 'Origen' }).fill('Blasco')
+    await page.getByRole('option', { name: /Blasco Ibáñez/ }).first().click()
+    await page.getByRole('combobox', { name: 'Destino' }).fill('Doctor Beltr')
+    await page.getByRole('option', { name: /Doctor Beltrán/ }).first().click()
+    await expect(page.getByTestId('route-duration')).toBeVisible()
+    await page.getByRole('button', { name: 'Iniciar' }).click()
+    await page.getByRole('button', { name: 'Simular recorrido' }).click()
+    await page.waitForTimeout(1500)
+    const hud = page.getByTestId('nav-hud')
+    await expect(hud).not.toHaveAttribute('data-layout', 'landscape')
+
+    const check = async (w: number, h: number, layout: 'landscape' | null) => {
+      await page.setViewportSize({ width: w, height: h })
+      if (layout) await expect(hud).toHaveAttribute('data-layout', layout)
+      else await expect(hud).not.toHaveAttribute('data-layout', 'landscape')
+      // Nada del panel se sale de la pantalla.
+      const out = await page.evaluate(() =>
+        [...document.querySelectorAll('[data-testid=nav-hud] *')]
+          .filter((el) => {
+            const r = el.getBoundingClientRect()
+            return r.width > 0 && (r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.left < -1 || r.top < -1)
+          })
+          .map((el) => `${el.tagName}.${el.className}`),
+      )
+      expect(out, `${w}×${h}`).toEqual([])
+      // La flecha queda en la parte del mapa que no tapa el panel.
+      const ok = await page.evaluate(() => {
+        const p = document.querySelector('.nav-puck')!.getBoundingClientRect()
+        const win = document.querySelector('[data-camera-window]')?.getBoundingClientRect()
+        const cx = p.x + p.width / 2
+        return win ? cx > win.left && cx < win.right : cx > 0 && cx < innerWidth
+      })
+      expect(ok).toBe(true)
+    }
+    const dist = async () => Number((await page.getByTestId('nav-hud').locator('p').first().innerText()).replace(/\D/g, ''))
+    const d0 = await dist()
+    await check(915, 412, 'landscape')
+    await check(667, 375, 'landscape')
+    await check(412, 915, null)
+    await check(915, 412, 'landscape')
+    // La navegación sigue: misma ruta (destino) y el avance no se ha reiniciado.
+    await expect(page.getByRole('button', { name: 'Salir de la navegación' })).toBeVisible()
+    await page.getByRole('button', { name: 'Pausar simulación' }).click()
+    expect(await dist()).toBeLessThanOrEqual(d0)
+    await page.getByRole('button', { name: 'Salir de la navegación' }).click()
+    await page.setViewportSize({ width: 412, height: 915 })
+    await expect(page.getByRole('combobox', { name: 'Destino' })).toHaveValue(/Doctor Beltrán/)
+  })
+})
+
+test.describe('botón ▶ bloqueado al conducir', () => {
+  test.use({ geolocation: { latitude: 0, longitude: 0 }, permissions: ['geolocation'] })
+  test('caminando no bloquea; circulando en coche sí (deshabilitado y con aviso)', async ({ page, context }) => {
+    test.setTimeout(90_000)
+    const load = (p: string) => import(p) as Promise<Record<string, (...a: any[]) => any>>
+    const { buildGraphFromOsm, nearestNode } = await load('../src/features/routing/graph.ts')
+    const { findRoute } = await load('../src/features/routing/astar.ts')
+    const { pointAlong } = await load('../src/utils/geometry.ts')
+    type Way = { tags: Record<string, string>; geometry: { lat: number; lon: number }[] }
+    const ways = (JSON.parse(readFileSync('src/data/demoRoads.json', 'utf8')) as { elements: Way[] }).elements
+    const mid = (n: string) => {
+      const w = ways.find((x) => x.tags.name === n)!
+      const p = w.geometry[Math.floor(w.geometry.length / 2)]
+      return { lat: p.lat, lng: p.lon }
+    }
+    const g = buildGraphFromOsm(ways)
+    const A = mid('Avenida de Vicente Blasco Ibáñez')
+    const B = mid('Avenida del Doctor Beltrán Báguena')
+    const r = findRoute(g, nearestNode(g, A.lat, A.lng)!.node.id, nearestNode(g, B.lat, B.lng)!.node.id)
+    const at = (m: number) => {
+      const [latitude, longitude] = pointAlong(r.geometry, m)
+      return context.setGeolocation({ latitude, longitude, accuracy: 8 })
+    }
+    await at(0)
+    await page.goto('/')
+    await openTab(page, 'Ajustes')
+    await page.getByRole('button', { name: /Cargar demo offline/ }).click()
+    await openTab(page, 'Ruta')
+    await page.getByRole('combobox', { name: 'Origen' }).fill('Blasco')
+    await page.getByRole('option', { name: /Blasco Ibáñez/ }).first().click()
+    await page.getByRole('combobox', { name: 'Destino' }).fill('Doctor Beltr')
+    await page.getByRole('option', { name: /Doctor Beltrán/ }).first().click()
+    await expect(page.getByTestId('route-duration')).toBeVisible()
+    await page.getByRole('button', { name: 'Iniciar' }).click()
+    const sim = page.getByTestId('sim-button')
+
+    // Caminando (~1,4 m/s): el botón sigue disponible.
+    let m = 0
+    for (let k = 0; k < 14; k++) {
+      m += 1.4
+      await at(m)
+      await page.waitForTimeout(1000)
+    }
+    await expect(sim).toBeEnabled()
+    await expect(page.getByTestId('motion-notice')).toHaveCount(0)
+
+    // En coche (~15 m/s durante unos segundos): bloqueado, con el motivo a la vista.
+    for (let k = 0; k < 14; k++) {
+      m += 15
+      await at(m)
+      await page.waitForTimeout(1000)
+    }
+    await expect(sim).toBeDisabled()
+    await expect(sim).toHaveAccessibleName('Simulación bloqueada: estás conduciendo')
+    await expect(page.getByTestId('motion-notice')).toContainText('Conduciendo')
+    // Un toque no inicia nada.
+    await sim.click({ force: true })
+    await expect(page.getByTestId('live-gps')).not.toContainText('Simulación')
+    // La navegación (y salir de ella) sigue disponible.
+    await expect(page.getByRole('button', { name: 'Salir de la navegación' })).toBeEnabled()
   })
 })

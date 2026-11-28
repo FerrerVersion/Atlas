@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { initialTracker, type TrackerState } from '@/features/navigation/liveTracking'
+import { initialMotion, type MotionState } from '@/features/navigation/motion'
 
 /**
  * Estado de alta frecuencia: GPS, medición en vivo y avance de la navegación.
@@ -36,11 +37,14 @@ export interface NavState {
   locationStatus: LocationStatus
   /** Medición en tiempo real de la ruta con el GPS (progreso, recorrido, velocidad, estado). */
   live: TrackerState
+  /** ¿Detenido, en movimiento o conduciendo? (ver motion.ts). Nunca se guarda. */
+  motion: MotionState
   navigation: NavigationFlags
 
   setUserLocation: (l: UserLocation | null) => void
   setLocationStatus: (s: LocationStatus) => void
   setLive: (t: TrackerState) => void
+  setMotion: (m: MotionState) => void
   setNavProgress: (meters: number) => void
   setNavFlags: (f: Partial<Pick<NavigationFlags, 'following' | 'simulating' | 'rally'>>) => void
   startNavigation: () => void
@@ -57,11 +61,13 @@ export const useNavStore = create<NavState>()((set) => ({
   userLocation: null,
   locationStatus: 'idle',
   live: initialTracker(),
+  motion: initialMotion(),
   navigation: idleNavigation(),
 
   setUserLocation: (userLocation) => set({ userLocation }),
   setLocationStatus: (locationStatus) => set({ locationStatus }),
   setLive: (live) => set({ live }),
+  setMotion: (motion) => set({ motion }),
   setNavProgress: (progress) => set((s) => ({ navigation: { ...s.navigation, progress } })),
   setNavFlags: (f) => set((s) => ({ navigation: { ...s.navigation, ...f } })),
   startNavigation: () =>

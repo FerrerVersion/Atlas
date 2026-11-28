@@ -71,4 +71,22 @@ describe('cámara de navegación (camera.ts)', () => {
     expect(size).toBeLessThanOrEqual(2048)
     expect(visibleRadius(v, 0)).toBeCloseTo(Math.hypot(200, 425), 0)
   })
+
+  it('con un panel lateral, el foco va al centro de la zona libre del mapa y la cubre entera', () => {
+    const wide = { width: 915, height: 412 }
+    const win = { x: 327, y: 0, width: 588, height: 412 }
+    for (const pose of [{ bearing: 0, tilt: 0 }, { bearing: 77, tilt: NAV_TILT }]) {
+      const l = cameraLayout(wide, pose, win)
+      expect(l.anchor.x).toBeCloseTo(327 + 588 / 2, 6)
+      if (l.identity) continue
+      const inv = invertH(containerToScreenH(l, pose))
+      for (const [sx, sy] of [[0, 412 * 0.16], [915, 412 * 0.16], [0, 412], [915, 412]]) {
+        const c = applyH(inv, sx, sy)
+        expect(c.x).toBeGreaterThanOrEqual(0)
+        expect(c.y).toBeGreaterThanOrEqual(0)
+        expect(c.x).toBeLessThanOrEqual(l.size)
+        expect(c.y).toBeLessThanOrEqual(l.size)
+      }
+    }
+  })
 })

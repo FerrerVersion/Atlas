@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { navigationState, voicePrompt } from '@/features/navigation/navigationProgress'
 import { deadReckonProgress, updateTracker } from '@/features/navigation/liveTracking'
+import { simulationBlocked, tickMotion, updateMotion } from '@/features/navigation/motion'
 import { setPreciseTracking, startTracking } from './useGeolocation'
 import { smoothLocation, smoothProgress } from '@/features/navigation/smoothMotion'
 import { useAppStore } from '@/store/useAppStore'
@@ -103,6 +104,30 @@ export function useNavigationRunner() {
       speedKmh: segmentSpeedKmh(route, progress),
     })
   }, [active, simulating, route, progress])
+
+  // Detección de conducción con cada lectura del GPS (también durante la simulación: así se
+  // sabe si el usuario se ha puesto en marcha de verdad).
+  useEffect(() => {
+    if (!user) return
+    const s = useNavStore.getState()
+    s.setMotion(updateMotion(s.motion, { lat: user.lat, lng: user.lng, accuracy: user.accuracy, speed: user.speed ?? null, timestamp: user.timestamp ?? Date.now() }))
+  }, [user])
+  useEffect(() => {
+    if (!active) return
+    const id = setInterval(() => {
+      const s = useNavStore.getState()
+      const m = tickMotion(s.motion, Date.now())
+      if (m !== s.motion) s.setMotion(m)
+    }, 2000)
+    return () => clearInterval(id)
+  }, [active])
+  // Si se detecta que conduce con la simulación en marcha, se detiene y manda el GPS real.
+  const driving = useNavStore((s) => simulationBlocked(s.motion))
+  useEffect(() => {
+    if (!driving || !simulating) return
+    useNavStore.getState().setNavFlags({ simulating: false, following: true })
+    useAppStore.getState().notify('Estás conduciendo: simulación detenida, sigue tu posición GPS.', 'info')
+  }, [driving, simulating])
 
   // Sin lecturas del GPS (túnel): se estima el avance con la última velocidad, un tiempo limitado.
   useEffect(() => {

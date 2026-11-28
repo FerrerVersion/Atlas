@@ -421,3 +421,55 @@
 .is-3d .street-label span {
   transform: translate(-50%, -50%) rotate(calc(mod(var(--rot) - var(--cam-bearing, 0deg) + 90deg, 180deg) - 90deg + var(--cam-bearing, 0deg)));
 }
+
+/* Teléfono en horizontal: la fila de medición en vivo solo si sobra altura. */
+@media (orientation: landscape) and (max-height: 479px) {
+  .land-stats {
+    display: none !important;
+  }
+}
+/* Navegación con el teléfono en horizontal y muy poca altura: fuera lo secundario. */
+@media (orientation: landscape) and (max-height: 380px) {
+  .land-optional {
+    display: none !important;
+  }
+}
+
+/* Favoritos: estrella con el acento del tema; nombre solo con zoom suficiente. */
+.fav-mk {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  background: var(--c, #f59e0b);
+  border: 2px solid white;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+  color: white;
+}
+.fav-mk svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.fav-mk span {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 3px);
+  transform: translateX(-50%);
+  max-width: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.92);
+  color: #0f172a;
+  font: 600 11px/1.4 var(--font-sans, system-ui);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+}
+.is-dark .fav-mk span {
+  background: rgb(15 23 42 / 0.92);
+  color: #f1f5f9;
+}

@@ -65,7 +65,7 @@ describe('store global', () => {
     const s = useAppStore.getState()
     s.setTheme('retro-arcade')
     s.setUiMode('dark')
-    s.toggleFavorite(place('Madrid', 40.4168, -3.7038))
+    s.addFavorite({ name: 'Madrid', lat: 40.4168, lng: -3.7038 })
     s.setRoute(fakeRoute, 'ready')
     const raw = JSON.parse(localStorage.getItem('atlas-nav:prefs')!)
     expect(raw.state.themeId).toBe('retro-arcade')

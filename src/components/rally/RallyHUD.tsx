@@ -1,5 +1,6 @@
 import '@/styles/rally.css'
-import { Eye, EyeOff, Moon, Palette, Pause, Play, Smartphone, Square, Sun, Volume2, VolumeX, X } from 'lucide-react'
+import { Eye, EyeOff, Map as MapIcon, Moon, Palette, Smartphone, Square, Sun, Volume2, VolumeX, X } from 'lucide-react'
+import { SimulationButton } from '@/components/navigation/SimulationButton'
 import { curveShape } from '@/features/navigation/curveShape'
 import { navigationState } from '@/features/navigation/navigationProgress'
 import { noteDetail, noteLabel, rallyState, shortLabel, straightLabel, type PaceNote } from '@/features/navigation/pacenotes'
@@ -44,11 +45,13 @@ export function RallyHUD() {
   const setPrefs = (p: Partial<typeof prefs>) => useAppStore.getState().setNavPrefs({ rally: { ...prefs, ...p } })
   const flags = useNavStore.getState().setNavFlags
   const cur = st.current
+  // Ventana al mapa real (con la cámara centrada en ella); con pantalla limpia no hay sitio.
+  const showMap = prefs.map && !prefs.clean
   const near = !!cur && (st.inside || st.distance <= NEAR_M)
 
   return (
     <div
-      className={`rally ${prefs.night ? 'is-night' : ''} ${prefs.clean ? 'is-clean' : ''}`}
+      className={`rally ${prefs.night ? 'is-night' : ''} ${prefs.clean ? 'is-clean' : ''} ${showMap ? 'has-map' : ''}`}
       data-theme={prefs.theme}
       data-testid="rally"
       role="region"
@@ -64,8 +67,9 @@ export function RallyHUD() {
           <span className="rally-tech">{eta}</span>
         </div>
         <div className="rally-buttons">
-          <button type="button" className="rally-btn" aria-label={nav.simulating ? 'Pausar simulación' : 'Simular recorrido'} onClick={() => flags({ simulating: !nav.simulating, following: true })}>
-            {nav.simulating ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
+          <SimulationButton rally />
+          <button type="button" className="rally-btn" aria-pressed={prefs.map} aria-label="Mostrar el mapa" onClick={() => setPrefs({ map: !prefs.map, clean: false })}>
+            <MapIcon className="h-5 w-5" />
           </button>
           <button type="button" className="rally-btn" aria-pressed={prefs.clean} aria-label="Pantalla limpia" onClick={() => setPrefs({ clean: !prefs.clean })}>
             {prefs.clean ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
@@ -161,7 +165,17 @@ export function RallyHUD() {
           )}
         </section>
 
-        {!prefs.clean && (
+        {showMap && (
+          // El mapa de Atlas se ve a través de esta zona (la cámara se centra en ella).
+          <section className="rally-mapwin" data-camera-window aria-label="Mapa">
+            {st.next && !rerouting && (
+              <span className="rally-mapchip rally-tech" data-testid="rally-next">
+                DESPUÉS {shortLabel(st.next)}
+              </span>
+            )}
+          </section>
+        )}
+        {!prefs.clean && !showMap && (
           <section className="rally-side" aria-label="Siguiente curva e información">
             <span className="rally-label">Después</span>
             {st.next && !rerouting ? (

@@ -5,6 +5,7 @@ import { useAppStore } from '@/store/useAppStore'
 import { MapContextPopup } from './MapContextPopup'
 import { FitRouteController, MapSync, MapTargetController } from './MapControllers'
 import { NavigationCamera } from './NavigationCamera'
+import { FavoritesLayer } from '@/components/favorites/FavoritesLayer'
 import { POILayer } from './POIMarker'
 import { RoadLayer } from './RoadLayer'
 import { RouteLayer } from './RouteLayer'
@@ -44,6 +45,7 @@ export function MapView({ theme }: { theme: MapTheme }) {
         <RouteLayer theme={theme} />
         <WaypointMarkers theme={theme} />
         <POILayer theme={theme} />
+        <FavoritesLayer theme={theme} />
         <UserMarker />
         <MapContextPopup />
         <MapSync />

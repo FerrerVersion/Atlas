@@ -1,10 +1,11 @@
 import type { Place } from '@/features/geocoding/geocodingService'
 import { resolveThemeId } from '@/features/themes/themeRegistry'
+import { sanitizeFavorites } from '@/features/favorites/favorites'
 import type { AppState, MapView, NavPrefs, RallyPrefs, RallyTheme, UiMode } from './useAppStore'
 
 type Prefs = Pick<
   AppState,
-  'themeId' | 'uiMode' | 'autoNightTheme' | 'showLabels' | 'autoLoadRoads' | 'navPrefs' | 'favorites' | 'history' | 'lastView'
+  'themeId' | 'uiMode' | 'autoNightTheme' | 'showLabels' | 'autoLoadRoads' | 'navPrefs' | 'favorites' | 'showFavorites' | 'history' | 'lastView'
 >
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -36,6 +37,7 @@ function sanitizeRally(v: unknown, current: RallyPrefs): RallyPrefs {
     theme: RALLY_THEMES.includes(r.theme as RallyTheme) ? (r.theme as RallyTheme) : current.theme,
     night: bool(r.night, current.night),
     clean: bool(r.clean, current.clean),
+    map: bool(r.map, current.map),
   }
 }
 
@@ -60,7 +62,9 @@ export function sanitizePrefs(persisted: unknown, current: Prefs): Prefs {
     showLabels: bool(p.showLabels, current.showLabels),
     autoLoadRoads: bool(p.autoLoadRoads, current.autoLoadRoads),
     navPrefs,
-    favorites: list(p.favorites, 200),
+    // Favoritos: formato actual o el antiguo (lugar con estrella); los dañados se descartan.
+    favorites: sanitizeFavorites(p.favorites),
+    showFavorites: bool(p.showFavorites, current.showFavorites),
     history: list(p.history, 25),
     lastView: validView(p.lastView, current.lastView),
   }

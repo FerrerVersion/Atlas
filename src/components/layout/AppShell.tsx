@@ -1,5 +1,7 @@
 import { MapControls } from '@/components/map/MapControls'
 import { MapView } from '@/components/map/MapView'
+import { FavoriteDialog } from '@/components/favorites/FavoriteDialog'
+import { RelocateFavoriteBar } from '@/components/favorites/RelocateFavoriteBar'
 import { lazy, Suspense } from 'react'
 import { Toasts } from '@/components/ui/Toasts'
 import { NavigationRunner } from '@/hooks/useNavigationRunner'
@@ -24,6 +26,9 @@ export function AppShell() {
   const desktop = useMediaQuery('(min-width: 768px)')
   const navigating = useNavStore((s) => s.navigation.active)
   const rally = useNavStore((s) => s.navigation.active && s.navigation.rally)
+  // Teléfono en horizontal navegando: los controles del mapa suben y se compactan (el
+  // panel de navegación ocupa la columna izquierda; ver NavigationHUD).
+  const landscapePhone = useMediaQuery('(orientation: landscape) and (max-height: 600px)')
   const sheetExpanded = useAppStore((s) => s.sheetExpanded)
 
   return (
@@ -36,13 +41,15 @@ export function AppShell() {
         <div
           hidden={(!desktop && sheetExpanded && !navigating) || rally}
           className={`absolute right-3 z-[950] md:right-4 ${
-            navigating ? 'top-32' : desktop ? 'top-4' : 'top-[calc(max(0.75rem,env(safe-area-inset-top))+4.25rem)]'
+            navigating ? (landscapePhone ? 'top-[max(0.5rem,env(safe-area-inset-top))]' : 'top-32') : desktop ? 'top-4' : 'top-[calc(max(0.75rem,env(safe-area-inset-top))+4.25rem)]'
           }`}
         >
-          <MapControls compact={navigating && !desktop} />
+          <MapControls compact={navigating && (!desktop || landscapePhone)} />
         </div>
       </div>
       {navigating && <Suspense fallback={null}>{rally ? <RallyHUD /> : <NavigationHUD />}</Suspense>}
+      <RelocateFavoriteBar />
+      <FavoriteDialog />
       <Toasts />
       <Orchestrators />
     </div>

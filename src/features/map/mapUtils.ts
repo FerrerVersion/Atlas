@@ -85,6 +85,16 @@ export function poiIcon(theme: MapTheme, category: PoiCategory, selected: boolea
   })
 }
 
+/** Favorito: estrella con el color de acento del tema y, con zoom suficiente, su nombre. */
+export function favoriteIcon(name: string, color: string, label: boolean) {
+  return L.divIcon({
+    className: 'atlas-marker',
+    html: `<div class="cam-upright" style="transform-origin:50% 50%"><div class="fav-mk" style="--c:${escapeHtml(color)}">${iconSvg('Star')}${label ? `<span>${escapeHtml(name)}</span>` : ''}</div></div>`,
+    iconSize: [26, 26],
+    iconAnchor: [13, 13],
+  })
+}
+
 /** Marcador del usuario; en navegación, una flecha orientada al rumbo (grados, 0 = norte). */
 export const userIcon = (navigating: boolean, heading = 0) =>
   L.divIcon({

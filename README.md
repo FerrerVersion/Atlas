@@ -18,6 +18,9 @@ La originalidad está en la interfaz, los estilos y las funcionalidades. **Ning�
 - **Medición en tiempo real con el GPS**: en cuanto hay una ruta, cada lectura del dispositivo actualiza lo que queda (distancia, tiempo, llegada), la próxima maniobra, la velocidad, la distancia recorrida y el tiempo de viaje. Indica la calidad de la señal, descarta saltos imposibles del GPS, avisa si te desvías (también si circulas por la calle de la ruta en sentido contrario) y **recalcula la ruta desde tu posición y en tu sentido de marcha** (manteniendo las paradas pendientes). Sin señal (túneles) estima el avance hasta 30 s. La pantalla se mantiene encendida durante la navegación.
 - **Cámara de navegación**: el mapa gira para que la dirección de avance quede arriba y se inclina en perspectiva; la flecha marca el rumbo real. Tres vistas: navegación, norte (plana, norte arriba) y libre (arrastrar, girar e inclinar; «Recentrar» o 15 s sin tocar vuelve a la navegación). Ver *Navegación GPS*.
 - **Modo Rally**: copiloto digital a pantalla completa para el móvil en horizontal: la próxima curva grande (forma, dirección, ángulo y tipo), la siguiente más pequeña, la distancia con barra de anticipación, la velocidad del GPS y una secuencia de notas («DER 60 Y IZQ 90»). Notas generadas de la geometría real de la ruta. Ver *Modo Rally*.
+- **Favoritos con nombre propio** («Casa», «Trabajo»…): se guardan desde la ficha de un lugar, el menú del mapa, una parada de la ruta o la ubicación actual; se buscan, ordenan, editan, mueven y eliminan, se ven en el mapa (o se ocultan) y son destino de una ruta con un toque. Ver *Favoritos*.
+- **Navegación en horizontal**: con el teléfono en un soporte, columna lateral compacta (maniobra, la siguiente, velocidad GPS, restante y llegada) y el mapa en el resto, con la cámara centrada en esa zona. Girar el teléfono no reinicia nada.
+- **▶ bloqueado al conducir**: la simulación no se puede iniciar mientras se detecta que vas en coche (ver *Detección de conducción*).
 - **Navegación paso a paso** generada a partir de la geometría: giros (suaves, normales, bruscos), cambios de sentido, rotondas («toma la 2.ª salida»), incorporación y salida de autopista, llegada a paradas y destino. Modo navegación con próxima maniobra, distancia al giro, distancia y tiempo restantes, simulación del recorrido, seguimiento GPS y voz (síntesis local del navegador).
 - **10 estilos de mapa** con selector, vista previa y persistencia. Cambiar de estilo no toca la búsqueda, la ruta, las paradas, las coordenadas, los nombres ni el grafo.
 - **Modo noche** de la interfaz (claro / noche / automático) y mapa nocturno automático opcional.
@@ -83,10 +86,10 @@ npm run preview
 ## Tests
 
 ```bash
-npm test             # Vitest: 279 tests unitarios y de integración
+npm test             # Vitest: 305 tests unitarios y de integración
 npm run bench        # Benchmarks con una ciudad sintética de 45.000 vías (no forman parte de npm test)
 npx playwright install chromium   # solo la primera vez
-npm run test:e2e     # Playwright: 84 pruebas (42 en escritorio y 42 en móvil), sin red (datos OSM reales simulados)
+npm run test:e2e     # Playwright: 92 pruebas (46 en escritorio y 46 en móvil), sin red (datos OSM reales simulados)
 npm run lint         # oxlint
 ```
 
@@ -176,6 +179,16 @@ Se activa con el botón de la bandera durante la navegación y se sale con ✕ (
 - **Velocidad** (`telemetry.ts`): la del GPS (o derivada de las lecturas); «—» si la última lectura tiene más de 5 s o precisión peor que 50 m; 0 por debajo de 3 km/h. La media solo con ≥ 1 min y ≥ 300 m medidos. En simulación se indica que es simulada. No hay límite de velocidad (Atlas no tiene datos fiables).
 - **Recálculo**: fuera de la ruta o recalculando no se muestra ninguna nota vieja («FUERA DE RUTA · Recalculando»); con la ruta nueva, las notas se generan de nuevo.
 - **Pantalla**: en un móvil se pide pantalla completa y orientación horizontal; si el navegador no lo permite (iOS), un aviso pide girar el teléfono y la interfaz se apila en vertical. Distribución propia para horizontal (velocidad · curva actual · siguiente y datos), reducida en teléfonos pequeños y ampliada en tablets. Pantalla limpia (solo curva, velocidad y distancia), colores Rally Red / Yellow / Blue / Monochrome y modo nocturno, que se recuerdan.
+
+## Detección de conducción
+
+`features/navigation/motion.ts`: máquina de estados `stationary` · `moving` · `driving` · `gps-unavailable` sobre las lecturas que la navegación ya recibe (sin permisos nuevos ni GPS extra). Usa la **mediana** de la velocidad en una ventana de 12 s (la del dispositivo si es fiable; si no, la del desplazamiento real), descarta lecturas con precisión peor que 50 m y exige 3 lecturas válidas. Umbrales configurables (`MOTION_CONFIG`): parado < 3 km/h, caminar < 9 km/h, correr o bici hasta 25 km/h, vehículo desde 25 km/h sostenidos (o picos de 40 km/h). Para entrar en «conduciendo» deben pasar 8 s; para salir: 90 s parado (semáforos, atascos), 30 s caminando, o 60 s sin señal (túneles), tras lo que pasa a un estado neutral que no bloquea nada. El tráfico lento no cuenta como caminar.
+
+Mientras se conduce, el botón ▶ (simular el recorrido, el único «Play» de Atlas) queda deshabilitado con un candado y un aviso; si ya había una simulación en marcha, se detiene y manda el GPS. «Iniciar» la navegación y el resto de controles siguen disponibles siempre.
+
+## Favoritos
+
+`features/favorites/favorites.ts`: cada favorito tiene id, nombre propio (obligatorio, ≤ 40 caracteres), latitud, longitud, dirección opcional, fecha de creación y de modificación. Se guardan con las preferencias en `localStorage` (solo cuando cambian; nunca en el estado del GPS) y se validan al cargar: los dañados se descartan sin afectar al resto, y los favoritos antiguos (un lugar con estrella) se migran con su nombre. Un nombre repetido se avisa y hay que confirmarlo. «Cambiar ubicación» muestra una mira en el centro del mapa: se mueve el mapa y se guarda. Los marcadores usan el acento del tema y solo muestran el nombre con zoom ≥ 15; se pueden ocultar.
 
 ## Arquitectura
 
@@ -323,6 +336,7 @@ Limitaciones: proyección plana local (precisa para zonas de pocos km); las vía
 - Los colores de agua/parques/edificios de cada tema se aplican mediante filtros sobre teselas ráster (no hay teselas vectoriales).
 - La rotación y la inclinación se hacen transformando el mapa de Leaflet con CSS 3D (Leaflet no las tiene): los textos impresos en las teselas ráster giran con el mapa y pueden verse boca abajo (las etiquetas de calle propias sí se voltean), y con el mapa inclinado se cargan más teselas.
 - La guía por voz, el GPS en navegación y el Modo Rally se han probado con GPS simulado, no en un coche con un móvil real.
+- La detección de conducción solo funciona con el GPS activo (durante la navegación o tras «Mi ubicación»); en bici rápida (> 25 km/h sostenidos) se toma por vehículo.
 - Modo Rally: las notas dependen del detalle de la geometría de OSM (en tramos con pocos nodos el ángulo es aproximado); no hay notas de cambio de rasante ni de firme (no hay datos de elevación); la voz lee las instrucciones normales, no las notas.
 - La primera visita depende de descargar las teselas del mapa (~660 kB de imágenes); las siguientes salen de la caché local.
 
