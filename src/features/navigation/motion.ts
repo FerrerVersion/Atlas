@@ -86,6 +86,11 @@ export interface MotionState {
   lastFixAt: number | null
   /** Mediana de la velocidad en la ventana (m/s), o null sin datos suficientes. */
   speed: number | null
+  /**
+   * Confianza (0-1) en la estimación: cuántas lecturas hay, lo precisas que son y lo de
+   * acuerdo que están entre sí. El GPS no «ve» un coche: solo estima por la velocidad.
+   */
+  confidence: number
 }
 
 export const initialMotion = (now = 0): MotionState => ({
@@ -96,6 +101,7 @@ export const initialMotion = (now = 0): MotionState => ({
   samples: [],
   lastFixAt: null,
   speed: null,
+  confidence: 0,
 })
 
 const median = (xs: number[]) => {
@@ -120,15 +126,32 @@ function sampleSpeed(prev: Sample | undefined, fix: MotionFix): number {
   return d / dt
 }
 
+type Raw = { status: MotionStatus; activity: Activity; speed: number | null; confidence: number }
+
 /** Lo que dicen las lecturas recientes, sin histéresis. */
-function rawStatus(samples: Sample[], cfg: MotionConfig): { status: MotionStatus; activity: Activity; speed: number | null } {
-  if (samples.length < cfg.minFixes) return { status: 'gps-unavailable', activity: 'unknown', speed: null }
+function rawStatus(samples: Sample[], cfg: MotionConfig): Raw {
+  if (samples.length < cfg.minFixes) return { status: 'gps-unavailable', activity: 'unknown', speed: null, confidence: 0 }
   const speeds = samples.map((s) => s.speed)
   const m = median(speeds)
   const p90 = percentile(speeds, 0.9)
-  if (m < cfg.stillMs) return { status: 'stationary', activity: 'still', speed: m }
-  if (m >= cfg.driveMs || (p90 >= cfg.driveFastMs && m >= cfg.runMs)) return { status: 'driving', activity: 'vehicle', speed: m }
-  return { status: 'moving', activity: m < cfg.runMs ? 'walking' : 'running', speed: m }
+  const raw: Omit<Raw, 'confidence'> =
+    m < cfg.stillMs
+      ? { status: 'stationary', activity: 'still', speed: m }
+      : m >= cfg.driveMs || (p90 >= cfg.driveFastMs && m >= cfg.runMs)
+        ? { status: 'driving', activity: 'vehicle', speed: m }
+        : { status: 'moving', activity: m < cfg.runMs ? 'walking' : 'running', speed: m }
+  return { ...raw, confidence: confidenceOf(samples, raw.status, cfg) }
+}
+
+/** Confianza: lecturas suficientes × precisión × acuerdo de las lecturas con el estado. */
+function confidenceOf(samples: Sample[], status: MotionStatus, cfg: MotionConfig): number {
+  const amount = Math.min(1, samples.length / (cfg.minFixes * 2))
+  const acc = median(samples.map((s) => s.fix.accuracy))
+  const precision = acc <= 15 ? 1 : acc <= 30 ? 0.8 : 0.6
+  const agrees = (v: number) =>
+    status === 'stationary' ? v < cfg.stillMs * 2 : status === 'driving' ? v >= cfg.runMs : v >= cfg.stillMs * 0.5 && v < cfg.driveFastMs
+  const agreement = samples.filter((s) => agrees(s.speed)).length / samples.length
+  return Math.round(amount * precision * agreement * 100) / 100
 }
 
 /** Tiempo que debe mantenerse `to` para cambiar desde `from`. */
@@ -143,8 +166,8 @@ function dwell(from: MotionStatus, to: MotionStatus, activity: Activity, cfg: Mo
   return cfg.settleMs
 }
 
-function transition(state: MotionState, raw: ReturnType<typeof rawStatus>, now: number, cfg: MotionConfig): MotionState {
-  const next: MotionState = { ...state, speed: raw.speed }
+function transition(state: MotionState, raw: Raw, now: number, cfg: MotionConfig): MotionState {
+  const next: MotionState = { ...state, speed: raw.speed, confidence: raw.confidence }
   if (raw.status === state.status) {
     next.candidate = null
     // La actividad se refina dentro del mismo estado (p. ej. de caminar a correr).
@@ -162,7 +185,9 @@ function transition(state: MotionState, raw: ReturnType<typeof rawStatus>, now: 
   }
   const candidate = state.candidate?.status === raw.status ? state.candidate : { status: raw.status, since: now }
   next.candidate = candidate
-  if (now - candidate.since >= dwell(state.status, raw.status, raw.activity, cfg)) {
+  // Para «conduciendo» hace falta además una confianza mínima (si no, se queda como está).
+  const confident = raw.status !== 'driving' || raw.confidence >= MIN_DRIVING_CONFIDENCE
+  if (confident && now - candidate.since >= dwell(state.status, raw.status, raw.activity, cfg)) {
     next.status = raw.status
     next.activity = raw.activity
     next.since = now
@@ -187,9 +212,12 @@ export function tickMotion(state: MotionState, now: number, cfg: MotionConfig = 
   const samples = state.samples.filter((s) => now - s.fix.timestamp <= cfg.windowMs)
   const stale = state.lastFixAt === null || now - state.lastFixAt >= cfg.staleMs
   if (!stale && samples.length === state.samples.length) return state
-  const raw = stale ? { status: 'gps-unavailable' as const, activity: 'unknown' as const, speed: null } : rawStatus(samples, cfg)
+  const raw: Raw = stale ? { status: 'gps-unavailable', activity: 'unknown', speed: null, confidence: 0 } : rawStatus(samples, cfg)
   return transition({ ...state, samples }, raw, now, cfg)
 }
+
+/** Confianza mínima para dar por buena la conducción (estado indeterminado si no). */
+export const MIN_DRIVING_CONFIDENCE = 0.6
 
 /** La simulación (▶) se bloquea solo cuando se está conduciendo con suficiente confianza. */
 export const simulationBlocked = (m: MotionState) => m.status === 'driving'

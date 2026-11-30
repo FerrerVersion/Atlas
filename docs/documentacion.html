@@ -114,7 +114,7 @@
 
   <div class="kpis">
     <div class="kpi"><b>15</b><span>estilos de mapa</span></div>
-    <div class="kpi"><b>305 + 92</b><span>tests unitarios + e2e, todos en verde</span></div>
+    <div class="kpi"><b>334 + 96</b><span>tests unitarios + e2e, todos en verde</span></div>
     <div class="kpi"><b>0</b><span>nombres geográficos inventados</span></div>
     <div class="kpi"><b>0 €</b><span>sin claves API ni servicios de pago</span></div>
   </div>
@@ -171,7 +171,7 @@ npm run dev</pre>
     <tr><th>Comando</th><th>Qué hace</th></tr>
     <tr><td><code>npm run build</code></td><td>Comprueba tipos (TypeScript estricto) y genera la web optimizada en <code>dist/</code>.</td></tr>
     <tr><td><code>npm run preview</code></td><td>Sirve la versión de producción para revisarla.</td></tr>
-    <tr><td><code>npm test</code></td><td>305 tests unitarios y de integración (Vitest).</td></tr>
+    <tr><td><code>npm test</code></td><td>334 tests unitarios y de integración (Vitest).</td></tr>
     <tr><td><code>npm run test:e2e</code></td><td>48 pruebas en navegador real (Playwright), en escritorio y móvil, sin depender de la red. La primera vez: <code>npx playwright install chromium</code>.</td></tr>
     <tr><td><code>npm run lint</code></td><td>Análisis estático (oxlint): 0 avisos.</td></tr>
     <tr><td><code>npm run data:demo</code></td><td>Vuelve a descargar el extracto real de OSM usado como demo sin conexión.</td></tr>
@@ -263,6 +263,8 @@ npm run dev</pre>
   <div class="callout"><strong>En el coche</strong>Con el teléfono en horizontal, la navegación pasa a una columna lateral (próxima maniobra, la siguiente, velocidad, restante y llegada) y deja el resto al mapa; girarlo no reinicia nada. Mientras Atlas detecta que vas en coche, el botón ▶ de simulación queda bloqueado con un candado (caminando o sin datos de GPS sigue disponible).</div>
 
   <div class="callout"><strong>Favoritos</strong>Guarda cualquier lugar con el nombre que quieras («Casa», «Trabajo»): desde la estrella de su ficha, el menú al pulsar el mapa, una parada de la ruta o «Guardar mi ubicación» (pestaña Guardado). Allí se buscan, ordenan por nombre o fecha, se editan, se cambian de ubicación, se eliminan y se ocultan o muestran en el mapa. La bandera calcula la ruta hasta él.</div>
+
+  <div class="callout"><strong>Informe de recorrido</strong>En el Modo Rally el recorrido se registra con el GPS real («REC»; se puede pausar). Con <b>Finalizar recorrido</b> aparece el informe: el mapa del trazado real coloreado por velocidad, el perfil de velocidades (porcentaje del tiempo en movimiento en cada intervalo) y las estadísticas: distancia, duración, velocidad media total y en movimiento, máxima, tiempo en movimiento y detenido. Si los datos del GPS no bastan, se avisa en lugar de dar cifras dudosas. Puedes guardarlo con un nombre en el <b>Historial Rally</b> (pestaña Guardado), donde se busca, se abre, se renombra y se elimina. Salir de la navegación no lo pierde: queda «sin terminar» hasta que lo veas o lo descartes.</div>
 
   <div class="callout"><strong>Modo Rally</strong>Con la <b>bandera</b> de la barra de navegación se pasa a un copiloto digital a pantalla completa, pensado para el móvil en horizontal: la próxima curva en grande (forma, dirección, ángulo y tipo, p. ej. «IZQUIERDA 90°» u «HORQUILLA DERECHA»), la siguiente más pequeña, la distancia con una barra de anticipación, la velocidad del GPS («—» si la señal no es fiable) y la secuencia de las próximas notas («DER 60 Y IZQ 90»). Las notas salen de la geometría real de la ruta; si te desvías se retiran hasta tener la ruta nueva. Tiene pantalla limpia, cuatro colores y modo nocturno; con ✕ se vuelve a la navegación normal.</div>
 
@@ -501,8 +503,8 @@ npm run dev</pre>
 <section class="section">
   <h2><span class="num">8</span>Calidad, pruebas y revisión</h2>
   <div class="kpis">
-    <div class="kpi"><b>305</b><span>tests unitarios y de integración</span></div>
-    <div class="kpi"><b>92</b><span>pruebas e2e (46 escenarios × escritorio y móvil)</span></div>
+    <div class="kpi"><b>334</b><span>tests unitarios y de integración</span></div>
+    <div class="kpi"><b>96</b><span>pruebas e2e (48 escenarios × escritorio y móvil)</span></div>
     <div class="kpi"><b>0</b><span>avisos de lint y de TypeScript estricto</span></div>
     <div class="kpi"><b>196 kB</b><span>JavaScript principal comprimido</span></div>
   </div>

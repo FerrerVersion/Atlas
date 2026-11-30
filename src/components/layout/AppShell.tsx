@@ -1,5 +1,8 @@
 import { MapControls } from '@/components/map/MapControls'
 import { MapView } from '@/components/map/MapView'
+import { RallyRecorder } from '@/hooks/useRallyRecorder'
+import { RallyPending } from '@/components/rally/RallyPending'
+import { useRallyStore } from '@/store/useRallyStore'
 import { FavoriteDialog } from '@/components/favorites/FavoriteDialog'
 import { RelocateFavoriteBar } from '@/components/favorites/RelocateFavoriteBar'
 import { lazy, Suspense } from 'react'
@@ -20,12 +23,15 @@ import { Sidebar } from './Sidebar'
 const NavigationHUD = lazy(() => import('@/components/navigation/NavigationHUD').then((m) => ({ default: m.NavigationHUD })))
 // El Modo Rally (y su hoja de estilos) solo se descarga si se usa.
 const RallyHUD = lazy(() => import('@/components/rally/RallyHUD').then((m) => ({ default: m.RallyHUD })))
+// El informe (con su mapa y estilos) solo se descarga al abrir uno.
+const TripReport = lazy(() => import('@/components/rally/TripReport').then((m) => ({ default: m.TripReport })))
 
 export function AppShell() {
   const theme = useMapTheme()
   const desktop = useMediaQuery('(min-width: 768px)')
   const navigating = useNavStore((s) => s.navigation.active)
   const rally = useNavStore((s) => s.navigation.active && s.navigation.rally)
+  const hasReport = useRallyStore((s) => !!s.report && !s.report.hidden)
   // Teléfono en horizontal navegando: los controles del mapa suben y se compactan (el
   // panel de navegación ocupa la columna izquierda; ver NavigationHUD).
   const landscapePhone = useMediaQuery('(orientation: landscape) and (max-height: 600px)')
@@ -49,6 +55,12 @@ export function AppShell() {
       </div>
       {navigating && <Suspense fallback={null}>{rally ? <RallyHUD /> : <NavigationHUD />}</Suspense>}
       <RelocateFavoriteBar />
+      <RallyPending />
+      {hasReport && (
+        <Suspense fallback={null}>
+          <TripReport />
+        </Suspense>
+      )}
       <FavoriteDialog />
       <Toasts />
       <Orchestrators />
@@ -87,6 +99,7 @@ function Orchestrators() {
       <PlaceNames />
       <RoadAutoLoader />
       <NavigationRunner />
+      <RallyRecorder />
     </>
   )
 }

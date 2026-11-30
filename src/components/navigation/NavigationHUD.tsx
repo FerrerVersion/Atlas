@@ -11,6 +11,7 @@ import { formatDistance, formatDuration } from '@/utils/distance'
 import { useMediaQuery, useNow } from '@/hooks/useMediaQuery'
 import { useAppStore } from '@/store/useAppStore'
 import { useNavStore } from '@/store/useNavStore'
+import { useRallyStore } from '@/store/useRallyStore'
 import { LiveTripStats } from './LiveTripStats'
 import { ManeuverIcon } from './ManeuverIcon'
 import { BLOCKED_LABEL, SimulationButton } from './SimulationButton'
@@ -87,6 +88,7 @@ function PortraitHUD({ route, st, street, eta }: HudProps) {
           <div className="order-last basis-full border-t border-slate-200/60 pt-1.5 dark:border-white/10">
             <LiveTripStats live={live} simulating={nav.simulating} accuracy={accuracy} />
             <MotionNotice />
+            <RecordingChip />
           </div>
           <div className="flex w-full items-center justify-between sm:w-auto sm:justify-end sm:gap-1">
             <Controls route={route} st={st} />
@@ -156,6 +158,7 @@ function LandscapeHUD({ route, st, street, eta }: HudProps) {
             <LiveTripStats live={live} simulating={nav.simulating} accuracy={accuracy} />
           </div>
           <MotionNotice />
+          <RecordingChip />
           <div className="flex items-center justify-between">
             <Controls route={route} st={st} />
           </div>
@@ -217,14 +220,30 @@ function Controls({ route, st }: { route: MultiRoute; st: NavigationState }) {
   )
 }
 
+/** Recorrido rally en curso (sigue registrando fuera del Modo Rally). */
+function RecordingChip() {
+  const session = useRallyStore((s) => s.session)
+  if (!session || session.status === 'stopped') return null
+  return (
+    <p className="flex items-center gap-2 px-1 text-[11px] font-medium text-slate-600 dark:text-slate-300" data-testid="rally-recording-chip">
+      <span aria-hidden="true" className={`h-2 w-2 rounded-full ${session.status === 'recording' ? 'bg-rose-500' : 'border border-slate-400'}`} />
+      {session.status === 'recording' ? 'Registrando recorrido rally' : 'Registro rally en pausa'}
+      <button type="button" className="ml-auto rounded-full px-2 py-0.5 font-semibold text-accent hover:bg-accent/10" onClick={() => useRallyStore.getState().finish()}>
+        Finalizar
+      </button>
+    </p>
+  )
+}
+
 /** Estado de la detección de conducción, solo cuando bloquea algo (no es ruido). */
 function MotionNotice() {
   const blocked = useNavStore((s) => simulationBlocked(s.motion) && !s.navigation.simulating)
   const status = useNavStore((s) => s.motion.status)
+  const confidence = useNavStore((s) => s.motion.confidence)
   if (!blocked) return null
   return (
     <p className="flex items-center gap-1.5 px-1 text-[11px] font-medium text-amber-700 dark:text-amber-400" role="status" data-testid="motion-notice">
-      <span aria-hidden="true">●</span> {MOTION_TEXT[status]} · {BLOCKED_LABEL.split(': ')[0]}
+      <span aria-hidden="true">●</span> {MOTION_TEXT[status]} (probable, {Math.round(confidence * 100)} %) · {BLOCKED_LABEL.split(': ')[0]}
     </p>
   )
 }

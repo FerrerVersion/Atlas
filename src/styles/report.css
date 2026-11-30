@@ -1,0 +1,245 @@
+/* ------------------------------------------------------------------ */
+/* Informe de recorrido (Modo Rally): oscuro, deportivo y descriptivo   */
+/* ------------------------------------------------------------------ */
+
+.trip {
+  --tb: #07080b;
+  --tp: #101318;
+  --tl: rgb(255 255 255 / 0.1);
+  --tt: #f4f5f7;
+  --tm: #a4abb6;
+  --ta: #8b5cf6;
+  position: fixed;
+  inset: 0;
+  z-index: 1250;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  background: var(--tb);
+  color: var(--tt);
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.trip-tech {
+  font-family: 'Orbitron', 'Inter Variable', sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;
+}
+.trip-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--tl);
+}
+.trip-head h2 {
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
+}
+.trip-head .when {
+  margin-left: auto;
+  text-align: right;
+  font-size: 0.8rem;
+  color: var(--tm);
+}
+.trip-head .when b {
+  display: block;
+  color: var(--tt);
+  font-size: 1rem;
+}
+.trip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 0.9rem;
+  border: 1px solid var(--tl);
+  background: var(--tp);
+  color: var(--tt);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.trip-btn.primary {
+  background: var(--ta);
+  border-color: var(--ta);
+  color: #fff;
+}
+.trip-btn.danger {
+  color: #ff7a7a;
+}
+.trip-btn:focus-visible,
+.trip-input:focus-visible {
+  outline: 2px solid var(--ta);
+  outline-offset: 2px;
+}
+.trip-icon {
+  min-height: 2.75rem;
+  width: 2.75rem;
+  padding: 0;
+}
+
+/* Cuerpo: mapa arriba y datos debajo (en horizontal, lado a lado). */
+.trip-body {
+  display: grid;
+  grid-template-rows: minmax(14rem, 46vh) auto;
+  overflow-y: auto;
+  min-height: 0;
+}
+.trip-map {
+  position: relative;
+  min-height: 0;
+  background: #0b0d10;
+}
+.trip-map .leaflet-container {
+  width: 100%;
+  height: 100%;
+  background: #0b0d10;
+}
+.trip-map .leaflet-control-attribution {
+  background: rgb(0 0 0 / 0.55) !important;
+  color: #9aa3ae !important;
+}
+.trip-map .leaflet-control-attribution a {
+  color: #c9ced6 !important;
+}
+.trip-map-note {
+  position: absolute;
+  inset: 0.75rem 0.75rem auto auto;
+  z-index: 500;
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 0.6rem;
+  background: rgb(0 0 0 / 0.6);
+  font-size: 0.75rem;
+  color: var(--tm);
+}
+.trip-map-note i {
+  display: inline-block;
+  width: 1rem;
+  height: 0.2rem;
+  margin-right: 0.3rem;
+  vertical-align: middle;
+  border-radius: 1px;
+}
+.trip-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 0.9rem;
+}
+.trip-card {
+  border: 1px solid var(--tl);
+  border-radius: 1.1rem;
+  background: var(--tp);
+  padding: 0.9rem 1rem;
+}
+.trip-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tm);
+}
+
+/* Perfil de velocidades: barra segmentada + leyenda */
+.trip-bar {
+  display: flex;
+  gap: 3px;
+  height: 0.7rem;
+  margin: 0.75rem 0 0.9rem;
+}
+.trip-bar span {
+  border-radius: 999px;
+  min-width: 3px;
+}
+.trip-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.45rem 1.5rem;
+}
+.trip-legend div {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+}
+.trip-legend i {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 999px;
+  flex: none;
+}
+.trip-legend b {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.trip-foot {
+  margin-top: 0.6rem;
+  font-size: 0.78rem;
+  color: var(--tm);
+}
+
+/* Tarjetas de estadísticas */
+.trip-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.6rem;
+}
+.trip-stat {
+  border: 1px solid var(--tl);
+  border-radius: 1rem;
+  background: var(--tp);
+  padding: 0.75rem 0.85rem;
+  text-align: center;
+}
+.trip-stat b {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: clamp(1.15rem, 3.6vw, 1.6rem);
+}
+.trip-stat small {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.72rem;
+  color: var(--tm);
+}
+.trip-notes {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  color: #fcd34d;
+}
+.trip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.trip-input {
+  flex: 1 1 14rem;
+  min-height: 2.75rem;
+  border-radius: 0.9rem;
+  border: 1px solid var(--tl);
+  background: #000;
+  color: var(--tt);
+  padding: 0 0.85rem;
+  font-size: 0.95rem;
+}
+.trip-error {
+  width: 100%;
+  font-size: 0.8rem;
+  color: #ff8a8a;
+}
+
+@media (orientation: landscape) and (min-width: 640px) {
+  .trip-body {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    overflow: hidden;
+  }
+  .trip-panel {
+    overflow-y: auto;
+    border-left: 1px solid var(--tl);
+  }
+}

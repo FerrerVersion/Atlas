@@ -1,5 +1,6 @@
 import '@/styles/rally.css'
-import { Eye, EyeOff, Map as MapIcon, Moon, Palette, Smartphone, Square, Sun, Volume2, VolumeX, X } from 'lucide-react'
+import { Eye, EyeOff, FileBarChart, Map as MapIcon, Moon, Palette, Smartphone, Square, Sun, Volume2, VolumeX, X } from 'lucide-react'
+import { useRallyStore } from '@/store/useRallyStore'
 import { SimulationButton } from '@/components/navigation/SimulationButton'
 import { curveShape } from '@/features/navigation/curveShape'
 import { navigationState } from '@/features/navigation/navigationProgress'
@@ -61,6 +62,7 @@ export function RallyHUD() {
         <span className="rally-brand rally-tech">
           <i aria-hidden="true" /> RALLY MODE
         </span>
+        <RecordingToggle now={now} />
         <div className="rally-status">
           <GpsIndicator quality={quality} />
           <span className="optional rally-tech">{formatDistance(navSt.remainingDistance)}</span>
@@ -120,6 +122,7 @@ export function RallyHUD() {
                   ? `Media ${avg} km/h`
                   : 'GPS'}
           </span>
+          <FinishButton />
         </section>
 
         <section className="rally-current" data-near={near} aria-label="Próxima curva" aria-live="polite">
@@ -300,5 +303,40 @@ function GpsIndicator({ quality }: { quality: GpsQuality }) {
       </span>
       <span className={quality === 'simulation' ? '' : 'optional'}>{GPS_QUALITY_TEXT[quality]}</span>
     </span>
+  )
+}
+
+/** Registro del recorrido: estado (REC / en pausa / simulación) y pausa manual. */
+function RecordingToggle({ now }: { now: number }) {
+  const session = useRallyStore((s) => s.session)
+  const simulating = useNavStore((s) => s.navigation.simulating)
+  if (!session) return null
+  const paused = session.status !== 'recording'
+  const pausedMs = session.pauses.reduce((a, p) => a + (p.to - p.from), 0) + (session.pausedAt !== null ? now - session.pausedAt : 0)
+  const elapsed = formatDuration(Math.max(0, (now - session.startedAt - pausedMs) / 1000))
+  return (
+    <button
+      type="button"
+      className="rally-rec"
+      aria-pressed={!paused}
+      aria-label={paused ? 'Reanudar el registro del recorrido' : 'Pausar el registro del recorrido'}
+      data-state={simulating ? 'sim' : paused ? 'paused' : 'rec'}
+      data-testid="rally-rec"
+      onClick={() => (paused ? useRallyStore.getState().resume() : useRallyStore.getState().pause())}
+    >
+      <i aria-hidden="true" />
+      <span className="rally-tech">{simulating ? 'SIM · NO SE REGISTRA' : paused ? 'EN PAUSA' : `REC ${elapsed}`}</span>
+    </button>
+  )
+}
+
+/** Terminar el recorrido y abrir su informe (nunca se genera solo). */
+function FinishButton() {
+  const session = useRallyStore((s) => s.session)
+  if (!session) return null
+  return (
+    <button type="button" className="rally-finish rally-tech" onClick={() => useRallyStore.getState().finish()} data-testid="rally-finish">
+      <FileBarChart className="h-4 w-4" aria-hidden="true" /> Finalizar recorrido
+    </button>
   )
 }

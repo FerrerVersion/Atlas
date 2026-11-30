@@ -21,6 +21,7 @@ La originalidad está en la interfaz, los estilos y las funcionalidades. **Ning�
 - **Favoritos con nombre propio** («Casa», «Trabajo»…): se guardan desde la ficha de un lugar, el menú del mapa, una parada de la ruta o la ubicación actual; se buscan, ordenan, editan, mueven y eliminan, se ven en el mapa (o se ocultan) y son destino de una ruta con un toque. Ver *Favoritos*.
 - **Navegación en horizontal**: con el teléfono en un soporte, columna lateral compacta (maniobra, la siguiente, velocidad GPS, restante y llegada) y el mapa en el resto, con la cámara centrada en esa zona. Girar el teléfono no reinicia nada.
 - **▶ bloqueado al conducir**: la simulación no se puede iniciar mientras se detecta que vas en coche (ver *Detección de conducción*).
+- **Informes de recorrido (Modo Rally)**: al finalizar un recorrido, informe con el mapa del trazado GPS real coloreado por velocidad (y la ruta planificada de referencia), el perfil de velocidades por tiempo y las estadísticas (distancia, duración, media total y en movimiento, máxima, tiempo en movimiento y detenido). Se puede guardar con un nombre en el **Historial Rally**. Ver *Informes de recorrido*.
 - **Navegación paso a paso** generada a partir de la geometría: giros (suaves, normales, bruscos), cambios de sentido, rotondas («toma la 2.ª salida»), incorporación y salida de autopista, llegada a paradas y destino. Modo navegación con próxima maniobra, distancia al giro, distancia y tiempo restantes, simulación del recorrido, seguimiento GPS y voz (síntesis local del navegador).
 - **10 estilos de mapa** con selector, vista previa y persistencia. Cambiar de estilo no toca la búsqueda, la ruta, las paradas, las coordenadas, los nombres ni el grafo.
 - **Modo noche** de la interfaz (claro / noche / automático) y mapa nocturno automático opcional.
@@ -86,10 +87,10 @@ npm run preview
 ## Tests
 
 ```bash
-npm test             # Vitest: 305 tests unitarios y de integración
+npm test             # Vitest: 334 tests unitarios y de integración
 npm run bench        # Benchmarks con una ciudad sintética de 45.000 vías (no forman parte de npm test)
 npx playwright install chromium   # solo la primera vez
-npm run test:e2e     # Playwright: 92 pruebas (46 en escritorio y 46 en móvil), sin red (datos OSM reales simulados)
+npm run test:e2e     # Playwright: 96 pruebas (48 escenarios en escritorio y móvil; el recorrido de 75 s en tiempo real, solo en escritorio), sin red
 npm run lint         # oxlint
 ```
 
@@ -189,6 +190,13 @@ Mientras se conduce, el botón ▶ (simular el recorrido, el único «Play» de 
 ## Favoritos
 
 `features/favorites/favorites.ts`: cada favorito tiene id, nombre propio (obligatorio, ≤ 40 caracteres), latitud, longitud, dirección opcional, fecha de creación y de modificación. Se guardan con las preferencias en `localStorage` (solo cuando cambian; nunca en el estado del GPS) y se validan al cargar: los dañados se descartan sin afectar al resto, y los favoritos antiguos (un lugar con estrella) se migran con su nombre. Un nombre repetido se avisa y hay que confirmarlo. «Cambiar ubicación» muestra una mira en el centro del mapa: se mueve el mapa y se guarda. Los marcadores usan el acento del tema y solo muestran el nombre con zoom ≥ 15; se pueden ocultar.
+
+## Informes de recorrido
+
+- **Registro** (`hooks/useRallyRecorder.ts`, `store/useRallyStore.ts`): empieza al activar el Modo Rally en una navegación, con las lecturas reales del GPS (nunca la simulación). Sigue al volver a la navegación normal; «REC» lo pausa (el tiempo en pausa no cuenta). Salir de la navegación lo deja «sin terminar» (ni informe automático ni pérdida); perder el GPS solo deja un hueco anotado. El recorrido en curso se guarda en IndexedDB por bloques de 600 lecturas, así que se recupera si se cierra la app.
+- **Cálculo** (`features/rally/tripStats.ts`, configuración en `features/rally/config.ts`): se descartan las lecturas con precisión peor que 50 m, los saltos de posición imposibles (> 400 km/h) y las velocidades con aceleraciones incoherentes (> 1,3 g); un hueco de más de 15 s no suma distancia y se anota. Cada lectura pesa la mitad del intervalo hasta la anterior y la siguiente (con tope de 5 s), así que las lecturas irregulares cuentan lo que duran. Media total = distancia / duración; media en movimiento = distancia / tiempo en movimiento (≥ 3 km/h). La máxima es la mayor velocidad sostenida en dos lecturas seguidas fiables (precisión ≤ 25 m): un pico aislado no cuenta, una velocidad alta mantenida sí. El perfil es el porcentaje del **tiempo** en movimiento en cada intervalo (configurables), con un decimal y repartiendo el redondeo para que sume 100,0. Con datos insuficientes (menos de 20 lecturas válidas, menos de 1 min en movimiento o menos del 60 % válidas) no se muestran ni el perfil ni las velocidades, solo un aviso. 10 h de lecturas se calculan en ~15 ms.
+- **Informe** (`components/rally/TripReport.tsx`): mapa oscuro (Esri Dark Gray) con el trazado real por colores, la ruta planificada en discontinuo, inicio y fin; perfil de velocidades; tarjetas; calidad de los datos. Es descriptivo: sin clasificaciones ni récords.
+- **Historial Rally** (`features/rally/tripStore.ts`, pestaña Guardado): solo los recorridos que el usuario guarda, con su nombre, en IndexedDB (almacén propio `atlas-rally`): un índice ligero para la lista y el informe completo aparte (estadísticas y trazado simplificado a ≤ 2 000 puntos, ~70 KB para 10 h), nunca en localStorage. Se busca por nombre, se ordena por fecha, se abre, se renombra y se elimina. Todo lo leído se valida: un registro dañado se ignora.
 
 ## Arquitectura
 
@@ -336,6 +344,7 @@ Limitaciones: proyección plana local (precisa para zonas de pocos km); las vía
 - Los colores de agua/parques/edificios de cada tema se aplican mediante filtros sobre teselas ráster (no hay teselas vectoriales).
 - La rotación y la inclinación se hacen transformando el mapa de Leaflet con CSS 3D (Leaflet no las tiene): los textos impresos en las teselas ráster giran con el mapa y pueden verse boca abajo (las etiquetas de calle propias sí se voltean), y con el mapa inclinado se cargan más teselas.
 - La guía por voz, el GPS en navegación y el Modo Rally se han probado con GPS simulado, no en un coche con un móvil real.
+- Informes de recorrido: el GPS del móvil da ~1 lectura por segundo, así que la máxima y el perfil reflejan esa resolución; sin velocidad del dispositivo se calcula con el desplazamiento (se indica en el informe). Sin IndexedDB (algún modo privado) el historial solo dura la sesión.
 - La detección de conducción solo funciona con el GPS activo (durante la navegación o tras «Mi ubicación»); en bici rápida (> 25 km/h sostenidos) se toma por vehículo.
 - Modo Rally: las notas dependen del detalle de la geometría de OSM (en tramos con pocos nodos el ángulo es aproximado); no hay notas de cambio de rasante ni de firme (no hay datos de elevación); la voz lee las instrucciones normales, no las notas.
 - La primera visita depende de descargar las teselas del mapa (~660 kB de imágenes); las siguientes salen de la caché local.

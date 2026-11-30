@@ -60,6 +60,52 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Registro del recorrido */
+.rally-rec {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  padding: 0 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--rl);
+  background: var(--rp);
+  color: var(--rt);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.rally-rec i {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: #ef4444;
+}
+.rally-rec[data-state='paused'] i {
+  background: transparent;
+  border: 2px solid var(--rm);
+}
+.rally-rec[data-state='sim'] i {
+  background: var(--rm);
+}
+.rally-rec:focus-visible,
+.rally-finish:focus-visible {
+  outline: 2px solid var(--ra);
+  outline-offset: 2px;
+}
+.rally-finish {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: clamp(0.6rem, 3vh, 1.4rem);
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 0.9rem;
+  border: 1px solid var(--rl);
+  background: var(--rp);
+  color: var(--rt);
+  font-size: 0.75rem;
+}
+
 /* Barra superior ---------------------------------------------------- */
 .rally-top {
   display: flex;
@@ -434,6 +480,12 @@ body:has(.rally) [data-toasts] {
   }
   .rally-status .optional {
     display: none;
+  }
+  .rally-brand {
+    display: none;
+  }
+  .rally-finish {
+    margin-top: 0.4rem;
   }
 }
 

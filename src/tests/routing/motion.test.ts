@@ -118,3 +118,18 @@ describe('detección de conducción', () => {
     expect(s.status).toBe('stationary')
   })
 })
+
+describe('confianza de la estimación', () => {
+  it('alta con muchas lecturas precisas y coherentes; baja con lecturas dudosas', () => {
+    const good = trip([{ seconds: 20, ms: 14 }]).s
+    expect(good.confidence).toBeGreaterThanOrEqual(0.9)
+    const meh = trip([{ seconds: 20, ms: 14, accuracy: 45 }]).s
+    expect(meh.confidence).toBeLessThan(good.confidence)
+  })
+
+  it('velocidades contradictorias (mitad parado, mitad rápido): no se da por «conduciendo»', () => {
+    const segs = Array.from({ length: 20 }, (_, i) => ({ seconds: 1, ms: i % 2 ? 0 : 20, gpsSpeed: true }))
+    const { timeline } = trip(segs)
+    expect(timeline.some((e) => e.status === 'driving')).toBe(false)
+  })
+})

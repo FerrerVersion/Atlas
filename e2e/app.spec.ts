@@ -1181,3 +1181,131 @@ test.describe('botón ▶ bloqueado al conducir', () => {
     await expect(page.getByRole('button', { name: 'Salir de la navegación' })).toBeEnabled()
   })
 })
+
+test.describe('informe de recorrido del Modo Rally', () => {
+  test.use({ geolocation: { latitude: 0, longitude: 0 }, permissions: ['geolocation'] })
+
+  /** Ruta de la demo y lecturas GPS reales a lo largo de ella. */
+  async function setup(page: import('@playwright/test').Page, context: import('@playwright/test').BrowserContext) {
+    const load = (p: string) => import(p) as Promise<Record<string, (...a: any[]) => any>>
+    const { buildGraphFromOsm, nearestNode } = await load('../src/features/routing/graph.ts')
+    const { findRoute } = await load('../src/features/routing/astar.ts')
+    const { pointAlong } = await load('../src/utils/geometry.ts')
+    type Way = { tags: Record<string, string>; geometry: { lat: number; lon: number }[] }
+    const ways = (JSON.parse(readFileSync('src/data/demoRoads.json', 'utf8')) as { elements: Way[] }).elements
+    const mid = (n: string) => {
+      const w = ways.find((x) => x.tags.name === n)!
+      const p = w.geometry[Math.floor(w.geometry.length / 2)]
+      return { lat: p.lat, lng: p.lon }
+    }
+    const g = buildGraphFromOsm(ways)
+    const A = mid('Avenida de Vicente Blasco Ibáñez')
+    const B = mid('Avenida del Doctor Beltrán Báguena')
+    const r = findRoute(g, nearestNode(g, A.lat, A.lng)!.node.id, nearestNode(g, B.lat, B.lng)!.node.id)
+    const at = (m: number) => {
+      const [latitude, longitude] = pointAlong(r.geometry, Math.min(m, r.distance))
+      return context.setGeolocation({ latitude, longitude, accuracy: 6 })
+    }
+    await at(0)
+    await page.goto('/')
+    await openTab(page, 'Ajustes')
+    await page.getByRole('button', { name: /Cargar demo offline/ }).click()
+    await openTab(page, 'Ruta')
+    await page.getByRole('combobox', { name: 'Origen' }).fill('Blasco')
+    await page.getByRole('option', { name: /Blasco Ibáñez/ }).first().click()
+    await page.getByRole('combobox', { name: 'Destino' }).fill('Doctor Beltr')
+    await page.getByRole('option', { name: /Doctor Beltrán/ }).first().click()
+    await expect(page.getByTestId('route-duration')).toBeVisible()
+    await page.getByRole('button', { name: 'Iniciar' }).click()
+    await page.getByRole('button', { name: 'Modo Rally' }).click()
+    await expect(page.getByTestId('rally-rec')).toContainText('REC')
+    return { at, distance: r.distance as number }
+  }
+
+  test('recorrido real → finalizar → informe → guardar con nombre → recargar → historial → renombrar → eliminar', async ({ page, context }, info) => {
+    test.skip(info.project.name !== 'desktop', 'recorrido de ~75 s en tiempo real: basta con un proyecto')
+    test.setTimeout(150_000)
+    const { at } = await setup(page, context)
+    // 75 s de lecturas reales a 1 Hz: 20 s a 35 km/h, 10 s parado, 25 s a 70 km/h y 20 s a 45 km/h.
+    let m = 0
+    for (const kmh of [...Array(20).fill(35), ...Array(10).fill(0), ...Array(25).fill(70), ...Array(20).fill(45)]) {
+      m += kmh / 3.6
+      await at(m)
+      await page.waitForTimeout(1000)
+    }
+    await page.getByTestId('rally-finish').click()
+    const report = page.getByTestId('trip-report')
+    await expect(report).toBeVisible()
+    // Perfil: porcentajes por tiempo que suman exactamente 100,0 %.
+    const rows = await page.getByTestId('profile-row').allInnerTexts()
+    expect(rows).toHaveLength(5)
+    const pcts = rows.map((r) => Number(r.match(/([\d,]+)\s*%/)![1].replace(',', '.')))
+    expect(Math.round(pcts.reduce((a, b) => a + b, 0) * 10) / 10).toBe(100)
+    expect(pcts[0]).toBeGreaterThan(40) // < 60 km/h la mayor parte
+    expect(pcts[1]).toBeGreaterThan(20) // el tramo a 70 km/h
+    expect(pcts[2] + pcts[3] + pcts[4]).toBe(0)
+    // Tarjetas: media total < media en movimiento (hubo una parada) y máxima ≈ 70.
+    const stats = await page.getByTestId('trip-stat').allInnerTexts()
+    const num = (label: string) => Number(stats.find((s) => s.toUpperCase().startsWith(label))!.match(/(\d+)\s*km\/h/)![1])
+    expect(num('VELOCIDAD MEDIA')).toBeLessThan(num('MEDIA EN MOVIMIENTO'))
+    expect(Math.abs(num('VELOCIDAD MÁXIMA') - 70)).toBeLessThanOrEqual(4)
+    // El mapa muestra el recorrido real (trazos de colores) e inicio y fin.
+    // Trazos dibujados en el lienzo del mapa (canvas).
+    await expect(report.locator('.leaflet-overlay-pane canvas')).toBeAttached()
+    await expect(report.getByText('Inicio', { exact: true })).toBeVisible()
+    await expect(report.getByText('Fin', { exact: true })).toBeVisible()
+
+    // Guardar con nombre.
+    await page.getByRole('button', { name: 'Guardar recorrido' }).click()
+    await page.getByLabel('Nombre del recorrido').fill('Ruta del domingo')
+    await page.getByRole('button', { name: 'Guardar', exact: true }).click()
+    await expect(page.getByText('Recorrido guardado: Ruta del domingo')).toBeVisible()
+    await page.getByRole('button', { name: 'Cerrar', exact: true }).click()
+    await page.getByRole('button', { name: 'Salir de la navegación' }).click()
+
+    // Recargar: sigue en el historial y se reabre con sus datos.
+    await page.reload()
+    await openTab(page, 'Guardado')
+    const row = page.getByTestId('trip-row')
+    await expect(row).toHaveCount(1)
+    await expect(row).toContainText('Ruta del domingo')
+    await page.getByRole('button', { name: 'Abrir el informe de Ruta del domingo' }).first().click()
+    await expect(page.getByTestId('trip-report')).toContainText('Ruta del domingo')
+    await expect(page.getByTestId('profile-row')).toHaveCount(5)
+    await page.getByTestId('trip-report').getByRole('button', { name: 'Renombrar', exact: true }).click()
+    await page.getByLabel('Nuevo nombre del recorrido').fill('Vuelta por Buñol')
+    await page.getByRole('button', { name: 'Guardar', exact: true }).click()
+    await expect(page.getByTestId('trip-report')).toContainText('Vuelta por Buñol')
+    await page.getByRole('button', { name: 'Cerrar', exact: true }).click()
+    await expect(page.getByTestId('trip-row')).toContainText('Vuelta por Buñol')
+    await page.getByRole('button', { name: 'Eliminar Vuelta por Buñol' }).click()
+    await page.getByRole('group', { name: 'Eliminar Vuelta por Buñol' }).getByRole('button', { name: 'Eliminar' }).click()
+    await expect(page.getByTestId('trip-row')).toHaveCount(0)
+  })
+
+  test('cancelar la navegación no genera el informe ni pierde el recorrido; la simulación no se registra', async ({ page, context }) => {
+    test.setTimeout(60_000)
+    const { at } = await setup(page, context)
+    for (let k = 1; k <= 6; k++) {
+      await at(k * 12)
+      await page.waitForTimeout(1000)
+    }
+    // La simulación nunca cuenta como recorrido real.
+    await page.getByTestId('sim-button').click()
+    await expect(page.getByTestId('rally-rec')).toContainText('NO SE REGISTRA')
+    await page.getByTestId('sim-button').click()
+    // Salir de la navegación «sin querer»: ni informe ni pérdida.
+    await page.getByRole('button', { name: 'Salir de la navegación' }).click()
+    await expect(page.getByTestId('trip-report')).toHaveCount(0)
+    const pending = page.getByTestId('rally-pending')
+    await expect(pending).toContainText('Recorrido rally sin terminar')
+    // Con tan pocas lecturas el informe no inventa nada.
+    await pending.getByRole('button', { name: 'Ver informe' }).click()
+    await expect(page.getByTestId('profile-unavailable')).toBeVisible()
+    await expect(page.getByTestId('trip-limits')).toContainText('insuficientes')
+    await page.getByTestId('trip-report').getByText('Volver al mapa').click()
+    await expect(pending).toContainText('Informe rally sin guardar')
+    await pending.getByRole('button', { name: 'Descartar el informe' }).click()
+    await expect(pending).toHaveCount(0)
+  })
+})

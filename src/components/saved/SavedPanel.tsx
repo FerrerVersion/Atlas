@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ArrowDownAZ, CalendarClock, Clock, Crosshair, Eye, EyeOff, Flag, LocateFixed, Move, Pencil, Search, Star, Trash2 } from 'lucide-react'
+import { RallyHistory } from '@/components/rally/RallyHistory'
 import { Button, IconButton } from '@/components/ui/Button'
 import { EmptyState, Section } from '@/components/ui/Controls'
 import { PlaceIcon } from '@/components/search/SearchResults'
@@ -36,6 +37,7 @@ export function SavedPanel() {
   return (
     <div className="space-y-6">
       <FavoritesSection />
+      <RallyHistory />
       <Section
         title="Historial"
         action={
