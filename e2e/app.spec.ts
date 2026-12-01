@@ -660,29 +660,35 @@ test.describe('medición en tiempo real con el GPS', () => {
     await page.waitForTimeout(1000)
     const motion = page.evaluate(
       () =>
-        new Promise<{ changes: number; lastChangeMs: number }>((resolve) => {
+        new Promise<{ changes: number; frames: number; lastChangeMs: number }>((resolve) => {
           const pane = document.querySelector('.leaflet-map-pane') as HTMLElement
           const t0 = performance.now()
           let prev = pane.style.transform
           let changes = 0
+          let frames = 0
           let last = 0
           const tick = () => {
             const now = performance.now() - t0
+            frames++
             if (pane.style.transform !== prev) {
               changes++
               last = now
               prev = pane.style.transform
             }
             if (now < 1000) requestAnimationFrame(tick)
-            else resolve({ changes, lastChangeMs: last })
+            else resolve({ changes, frames, lastChangeMs: last })
           }
           requestAnimationFrame(tick)
         }),
     )
     await at(r.distance * 0.75) // ~60 m en 1 s (como un coche por ciudad)
     const m = await motion
-    expect(m.changes).toBeGreaterThan(20) // decenas de fotogramas, no un salto
-    expect(m.lastChangeMs).toBeGreaterThan(700) // sigue moviéndose casi hasta la siguiente lectura
+    // Fluido, no un salto: varias posiciones distintas repartidas por todo el segundo. No se
+    // exige un número fijo alto porque la tasa de fotogramas depende de la máquina (~60 en
+    // un ordenador, bastantes menos en un servidor de CI sin GPU). Un salto daría 1 o 2.
+    const detail = `${m.changes} cambios en ${m.frames} fotogramas`
+    expect(m.changes, detail).toBeGreaterThanOrEqual(8)
+    expect(m.lastChangeMs, detail).toBeGreaterThan(700) // sigue moviéndose casi hasta la siguiente lectura
 
     // Desvío: ~250 m al norte del punto actual durante más de 6 s → recalcula.
     const [lat, lng] = pointAlong(r.geometry, r.distance * 0.7)
