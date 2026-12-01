@@ -1309,3 +1309,167 @@ test.describe('informe de recorrido del Modo Rally', () => {
     await expect(pending).toHaveCount(0)
   })
 })
+
+test.describe('perfil local y ajustes', () => {
+  /** En móvil el panel empieza contraído: se despliega para ver el contenido. */
+  async function openProfile(page: import('@playwright/test').Page) {
+    await page.getByTestId('avatar-button').click()
+    const expand = page.getByRole('button', { name: 'Expandir panel' })
+    if (await expand.isVisible()) await expand.click()
+  }
+
+  test('crear el perfil, foto (cancelar, elegir, cambiar, quitar), renombrar y recargar; todo local', async ({ page, context }) => {
+    test.setTimeout(60_000)
+    await page.goto('/')
+    // Nada del perfil sale del dispositivo: ningún envío de datos a otro servidor ni
+    // ninguna petición que lleve el nombre (las teselas del mapa sí se piden, como siempre).
+    const leaks: string[] = []
+    page.on('request', (r) => {
+      const u = new URL(r.url())
+      if (['localhost', '127.0.0.1'].includes(u.hostname) || u.protocol === 'blob:' || u.protocol === 'data:') return
+      const body = r.postData() ?? ''
+      if (r.method() !== 'GET' && !/overpass|nominatim|photon/.test(u.host)) leaks.push(`${r.method()} ${u.host}`)
+      if (/piloto/i.test(r.url() + body)) leaks.push(r.url())
+    })
+    // Con Atlas ya cargado (en la app instalada, la caché sin conexión trae todas sus
+    // partes), se corta la conexión: el perfil no la necesita.
+    await openProfile(page)
+    await expect(page.getByTestId('profile-privacy')).toBeVisible()
+    await page.getByRole('tab', { name: 'Ajustes' }).click()
+    await expect(page.getByTestId('about')).toBeVisible()
+    await openProfile(page)
+    await context.setOffline(true)
+    await expect(page.getByTestId('profile-privacy')).toHaveText('Tu perfil se guarda únicamente en este dispositivo.')
+    await page.getByRole('button', { name: 'Crear perfil' }).click()
+    await expect(page.getByText('Escribe un nombre (puede ser un apodo).')).toBeVisible()
+    await page.getByLabel('Nombre de usuario').fill('Piloto')
+    await page.getByRole('button', { name: 'Crear perfil' }).click()
+    await expect(page.getByTestId('profile-name')).toHaveText('Piloto')
+    await expect(page.getByTestId('avatar-button')).toHaveAccessibleName('Perfil de Piloto')
+
+    // Cancelar el recorte no cambia nada.
+    await page.getByRole('button', { name: 'Editar perfil' }).click()
+    await page.getByTestId('photo-input').setInputFiles('e2e/assets/mapa-ficticio.png')
+    await expect(page.getByRole('dialog', { name: 'Ajustar la foto de perfil' })).toBeVisible()
+    await page.getByRole('button', { name: 'Cancelar' }).last().click()
+    await expect(page.getByTestId('avatar-photo')).toHaveCount(0)
+
+    // Elegir y guardar la foto (recortada y reducida).
+    await page.getByTestId('photo-input').setInputFiles('e2e/assets/mapa-ficticio.png')
+    await page.getByLabel('Zoom de la foto').fill('2')
+    await page.getByRole('button', { name: 'Usar foto' }).click()
+    await expect(page.getByTestId('avatar-photo').first()).toBeVisible()
+    const photo = await page.evaluate(async () => {
+      const b = await (await fetch((document.querySelector('[data-testid=avatar-photo]') as HTMLImageElement).src)).blob()
+      const img = await createImageBitmap(b)
+      return { size: b.size, type: b.type, w: img.width, h: img.height }
+    })
+    expect(photo.w).toBe(256)
+    expect(photo.h).toBe(256)
+    expect(photo.size).toBeLessThan(150 * 1024)
+    // Renombrar.
+    await page.getByLabel('Nombre de usuario').fill('Copiloto')
+    await page.getByRole('button', { name: 'Guardar', exact: true }).click()
+    await expect(page.getByTestId('profile-name')).toHaveText('Copiloto')
+    // La foto no va en localStorage (solo la marca de que existe).
+    const prefs = await page.evaluate(() => localStorage.getItem('atlas-nav:prefs')!)
+    expect(prefs).toContain('"name":"Copiloto"')
+    expect(prefs.length).toBeLessThan(10_000)
+    expect(leaks).toEqual([])
+
+    // Recargar: nombre y foto siguen ahí.
+    await context.setOffline(false)
+    await page.reload()
+    await openProfile(page)
+    await expect(page.getByTestId('profile-name')).toHaveText('Copiloto')
+    await expect(page.getByTestId('avatar-photo').first()).toBeVisible()
+
+    // Cambiar la foto y quitarla (con confirmación).
+    await page.getByRole('button', { name: 'Editar perfil' }).click()
+    await expect(page.getByRole('button', { name: 'Cambiar foto' })).toBeVisible()
+    await page.getByTestId('photo-input').setInputFiles('e2e/assets/mapa-ficticio.png')
+    await page.getByRole('button', { name: 'Usar foto' }).click()
+    await expect(page.getByTestId('avatar-photo').first()).toBeVisible()
+    await page.getByRole('button', { name: 'Quitar foto' }).click()
+    await page.getByRole('button', { name: '¿Quitar? Pulsa otra vez' }).click()
+    await expect(page.getByTestId('avatar-photo')).toHaveCount(0)
+    await expect(page.getByTestId('avatar-default').first()).toHaveText('C')
+    await page.reload()
+    await openProfile(page)
+    await expect(page.getByTestId('avatar-photo')).toHaveCount(0)
+  })
+
+  test('datos dañados: perfil inválido → crear otro; foto que ya no existe → aviso para elegir otra', async ({ page }) => {
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('seeded')) return
+      sessionStorage.setItem('seeded', '1')
+      localStorage.setItem('atlas-nav:prefs', JSON.stringify({ state: { profile: { id: 'u1', name: 42 } }, version: 1 }))
+    })
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    await page.goto('/')
+    await openProfile(page)
+    await expect(page.getByRole('button', { name: 'Crear perfil' })).toBeVisible()
+    // Perfil que dice tener foto, pero el navegador la ha borrado.
+    await page.evaluate(() =>
+      localStorage.setItem('atlas-nav:prefs', JSON.stringify({ state: { profile: { id: 'u2', name: 'Ana', createdAt: 1, updatedAt: 1, hasPhoto: true } }, version: 1 })),
+    )
+    await page.reload()
+    await openProfile(page)
+    await expect(page.getByTestId('profile-name')).toHaveText('Ana')
+    await expect(page.getByTestId('photo-lost')).toBeVisible()
+    await expect(page.getByTestId('avatar-default').first()).toBeVisible()
+    expect(errors).toEqual([])
+  })
+
+  test('ajustes: se aplican y se guardan; borrar favoritos y restablecer con confirmación, sin tocar el perfil', async ({ page }) => {
+    await page.goto('/')
+    await openProfile(page)
+    await page.getByLabel('Nombre de usuario').fill('Jorge')
+    await page.getByRole('button', { name: 'Crear perfil' }).click()
+    // Un favorito (en el móvil, con el panel contraído para pulsar el mapa).
+    const collapse = page.getByRole('button', { name: 'Contraer panel' })
+    if (await collapse.isVisible()) await collapse.click()
+    const box = (await page.locator('.leaflet-container').boundingBox())!
+    await page.waitForTimeout(250)
+    await page.mouse.click(box.x + box.width * 0.6, box.y + box.height * 0.4)
+    await page.getByRole('menuitem', { name: 'Guardar como favorito' }).click()
+    await page.getByLabel('Nombre del lugar').fill('Casa')
+    await page.getByRole('button', { name: 'Guardar', exact: true }).click()
+
+    await openTab(page, 'Ajustes')
+    const expand = page.getByRole('button', { name: 'Expandir panel' })
+    if (await expand.isVisible()) await expand.click()
+    await expect(page.getByTestId('about')).toContainText(/Versión 0\.0\.0/)
+    // Aplicar ajustes (se guardan al momento).
+    await page.getByRole('radiogroup', { name: 'Zoom al navegar' }).getByRole('radio', { name: 'Lejos' }).click()
+    await page.getByRole('switch', { name: /Bloquear ▶ mientras conduces/ }).click()
+    await page.getByRole('radiogroup', { name: 'Tema de la interfaz' }).getByRole('radio', { name: 'Oscuro' }).click()
+    await expect(page.locator('html')).toHaveClass(/dark/)
+    let prefs = await page.evaluate(() => JSON.parse(localStorage.getItem('atlas-nav:prefs')!).state)
+    expect(prefs.navPrefs.navZoom).toBe(15)
+    expect(prefs.navPrefs.playLock).toBe(false)
+    await page.reload()
+    prefs = await page.evaluate(() => JSON.parse(localStorage.getItem('atlas-nav:prefs')!).state)
+    expect(prefs.navPrefs.navZoom).toBe(15)
+    await expect(page.locator('html')).toHaveClass(/dark/)
+
+    await openTab(page, 'Ajustes')
+    if (await expand.isVisible()) await expand.click()
+    await expect(page.getByTestId('storage-stats')).toContainText('Favoritos1')
+    // Borrar favoritos: pide confirmación.
+    await page.getByRole('button', { name: 'Eliminar favoritos' }).click()
+    await page.getByRole('group', { name: /¿Eliminar tus 1 favoritos/ }).getByRole('button', { name: 'Sí, continuar' }).click()
+    await expect(page.getByTestId('storage-stats')).toContainText('Favoritos0')
+    // Restablecer ajustes: también con confirmación.
+    await page.getByRole('button', { name: 'Restablecer ajustes' }).click()
+    await page.getByRole('group', { name: /ajustes de fábrica/ }).getByRole('button', { name: 'Sí, continuar' }).click()
+    prefs = await page.evaluate(() => JSON.parse(localStorage.getItem('atlas-nav:prefs')!).state)
+    expect(prefs.navPrefs.navZoom).toBe(17)
+    expect(prefs.navPrefs.playLock).toBe(true)
+    expect(prefs.uiMode).toBe('system')
+    // El perfil sigue intacto.
+    expect(prefs.profile.name).toBe('Jorge')
+    await expect(page.getByTestId('avatar-button')).toHaveAccessibleName('Perfil de Jorge')
+  })
+})

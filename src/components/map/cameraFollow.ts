@@ -1,4 +1,5 @@
 import { cameraState } from '@/features/navigation/cameraState'
+import { useAppStore } from '@/store/useAppStore'
 import { useNavStore } from '@/store/useNavStore'
 
 /** Tiempo sin tocar el mapa tras el que la vista libre vuelve a seguir al usuario. */
@@ -15,6 +16,8 @@ export function enterFreeView() {
     nav.setNavFlags({ following: false })
   }
   if (resumeTimer) clearTimeout(resumeTimer)
+  // «Volver a seguir automáticamente» desactivado en Ajustes: solo con «Recentrar».
+  if (!useAppStore.getState().navPrefs.autoRecenter) return
   resumeTimer = setTimeout(() => {
     const n = useNavStore.getState()
     if (n.navigation.active && !n.navigation.following) n.setNavFlags({ following: true })

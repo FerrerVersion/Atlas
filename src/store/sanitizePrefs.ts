@@ -1,11 +1,12 @@
 import type { Place } from '@/features/geocoding/geocodingService'
 import { resolveThemeId } from '@/features/themes/themeRegistry'
 import { sanitizeFavorites } from '@/features/favorites/favorites'
+import { sanitizeProfile } from '@/features/profile/profile'
 import type { AppState, MapView, NavPrefs, RallyPrefs, RallyTheme, UiMode } from './useAppStore'
 
 type Prefs = Pick<
   AppState,
-  'themeId' | 'uiMode' | 'autoNightTheme' | 'showLabels' | 'autoLoadRoads' | 'navPrefs' | 'favorites' | 'showFavorites' | 'history' | 'lastView'
+  'themeId' | 'uiMode' | 'autoNightTheme' | 'showLabels' | 'autoLoadRoads' | 'navPrefs' | 'profile' | 'favorites' | 'showFavorites' | 'history' | 'lastView'
 >
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -30,6 +31,7 @@ function validView(v: unknown, fallback: MapView): MapView {
  * versiones antiguas o editados a mano nunca deben romper la app: lo que no es
  * válido se sustituye por el valor por defecto.
  */
+const NAV_ZOOMS: readonly number[] = [15, 16, 17, 18]
 const RALLY_THEMES: RallyTheme[] = ['red', 'yellow', 'blue', 'mono']
 function sanitizeRally(v: unknown, current: RallyPrefs): RallyPrefs {
   const r = isObj(v) ? v : {}
@@ -52,6 +54,11 @@ export function sanitizePrefs(persisted: unknown, current: Prefs): Prefs {
     voice: bool(nav.voice, current.navPrefs.voice),
     cameraView: nav.cameraView === 'north' || nav.cameraView === 'heading' ? nav.cameraView : current.navPrefs.cameraView,
     rally: sanitizeRally(nav.rally, current.navPrefs.rally),
+    navZoom: NAV_ZOOMS.includes(nav.navZoom as NavPrefs['navZoom']) ? (nav.navZoom as NavPrefs['navZoom']) : current.navPrefs.navZoom,
+    extraHints: bool(nav.extraHints, current.navPrefs.extraHints),
+    autoRecenter: bool(nav.autoRecenter, current.navPrefs.autoRecenter),
+    highAccuracy: bool(nav.highAccuracy, current.navPrefs.highAccuracy),
+    playLock: bool(nav.playLock, current.navPrefs.playLock),
   }
   const list = (v: unknown, max: number) => (Array.isArray(v) ? v.filter(validPlace).slice(0, max) : [])
   return {
@@ -62,6 +69,8 @@ export function sanitizePrefs(persisted: unknown, current: Prefs): Prefs {
     showLabels: bool(p.showLabels, current.showLabels),
     autoLoadRoads: bool(p.autoLoadRoads, current.autoLoadRoads),
     navPrefs,
+    // Perfil dañado → sin perfil (se puede crear otro); nunca rompe la app.
+    profile: p.profile === undefined ? current.profile : sanitizeProfile(p.profile),
     // Favoritos: formato actual o el antiguo (lugar con estrella); los dañados se descartan.
     favorites: sanitizeFavorites(p.favorites),
     showFavorites: bool(p.showFavorites, current.showFavorites),

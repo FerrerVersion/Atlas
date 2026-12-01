@@ -30,9 +30,6 @@ import { enterFreeView } from './cameraFollow'
 
 /** Metros por delante usados para la dirección de la ruta (anticipa las curvas suavemente). */
 const ROUTE_LOOKAHEAD_M = 22
-/** Zoom al empezar a seguir (si se estaba más lejos de NAV_MIN_ZOOM). */
-const NAV_ZOOM = 17
-const NAV_MIN_ZOOM = 16
 
 export function NavigationCamera() {
   const map = useMap()
@@ -205,7 +202,8 @@ class CameraEngine {
     this.applyLayout()
     // Al empezar a seguir (inicio o «Recentrar»), se acerca el mapa a la calle.
     const engaged = active && following && !!pos
-    if (engaged && !this.engaged && this.map.getZoom() < NAV_MIN_ZOOM) this.map.setZoom(NAV_ZOOM, { animate: false })
+    // Zoom de navegación elegido en Ajustes (si se estaba más lejos, se acerca).
+    if (engaged && !this.engaged && this.map.getZoom() < navPrefs.navZoom - 1) this.map.setZoom(navPrefs.navZoom, { animate: false })
     this.engaged = engaged
     if (engaged && pos) this.centerOn(pos)
     this.updatePuck(active ? pos : null)

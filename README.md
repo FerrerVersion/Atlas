@@ -22,6 +22,7 @@ La originalidad está en la interfaz, los estilos y las funcionalidades. **Ning�
 - **Navegación en horizontal**: con el teléfono en un soporte, columna lateral compacta (maniobra, la siguiente, velocidad GPS, restante y llegada) y el mapa en el resto, con la cámara centrada en esa zona. Girar el teléfono no reinicia nada.
 - **▶ bloqueado al conducir**: la simulación no se puede iniciar mientras se detecta que vas en coche (ver *Detección de conducción*).
 - **Informes de recorrido (Modo Rally)**: al finalizar un recorrido, informe con el mapa del trazado GPS real coloreado por velocidad (y la ruta planificada de referencia), el perfil de velocidades por tiempo y las estadísticas (distancia, duración, media total y en movimiento, máxima, tiempo en movimiento y detenido). Se puede guardar con un nombre en el **Historial Rally**. Ver *Informes de recorrido*.
+- **Perfil local y Ajustes**: perfil sin cuenta (nombre o apodo y foto, recortada y reducida en el navegador) que se guarda solo en el dispositivo; Ajustes por categorías (apariencia, navegación, GPS y movimiento, datos y almacenamiento, acerca de) que se aplican al momento. Ver *Perfil y ajustes*.
 - **Navegación paso a paso** generada a partir de la geometría: giros (suaves, normales, bruscos), cambios de sentido, rotondas («toma la 2.ª salida»), incorporación y salida de autopista, llegada a paradas y destino. Modo navegación con próxima maniobra, distancia al giro, distancia y tiempo restantes, simulación del recorrido, seguimiento GPS y voz (síntesis local del navegador).
 - **10 estilos de mapa** con selector, vista previa y persistencia. Cambiar de estilo no toca la búsqueda, la ruta, las paradas, las coordenadas, los nombres ni el grafo.
 - **Modo noche** de la interfaz (claro / noche / automático) y mapa nocturno automático opcional.
@@ -87,10 +88,10 @@ npm run preview
 ## Tests
 
 ```bash
-npm test             # Vitest: 334 tests unitarios y de integración
+npm test             # Vitest: 347 tests unitarios y de integración
 npm run bench        # Benchmarks con una ciudad sintética de 45.000 vías (no forman parte de npm test)
 npx playwright install chromium   # solo la primera vez
-npm run test:e2e     # Playwright: 96 pruebas (48 escenarios en escritorio y móvil; el recorrido de 75 s en tiempo real, solo en escritorio), sin red
+npm run test:e2e     # Playwright: 102 pruebas (51 escenarios en escritorio y móvil; el recorrido de 75 s en tiempo real, solo en escritorio), sin red
 npm run lint         # oxlint
 ```
 
@@ -197,6 +198,11 @@ Mientras se conduce, el botón ▶ (simular el recorrido, el único «Play» de 
 - **Cálculo** (`features/rally/tripStats.ts`, configuración en `features/rally/config.ts`): se descartan las lecturas con precisión peor que 50 m, los saltos de posición imposibles (> 400 km/h) y las velocidades con aceleraciones incoherentes (> 1,3 g); un hueco de más de 15 s no suma distancia y se anota. Cada lectura pesa la mitad del intervalo hasta la anterior y la siguiente (con tope de 5 s), así que las lecturas irregulares cuentan lo que duran. Media total = distancia / duración; media en movimiento = distancia / tiempo en movimiento (≥ 3 km/h). La máxima es la mayor velocidad sostenida en dos lecturas seguidas fiables (precisión ≤ 25 m): un pico aislado no cuenta, una velocidad alta mantenida sí. El perfil es el porcentaje del **tiempo** en movimiento en cada intervalo (configurables), con un decimal y repartiendo el redondeo para que sume 100,0. Con datos insuficientes (menos de 20 lecturas válidas, menos de 1 min en movimiento o menos del 60 % válidas) no se muestran ni el perfil ni las velocidades, solo un aviso. 10 h de lecturas se calculan en ~15 ms.
 - **Informe** (`components/rally/TripReport.tsx`): mapa oscuro (Esri Dark Gray) con el trazado real por colores, la ruta planificada en discontinuo, inicio y fin; perfil de velocidades; tarjetas; calidad de los datos. Es descriptivo: sin clasificaciones ni récords.
 - **Historial Rally** (`features/rally/tripStore.ts`, pestaña Guardado): solo los recorridos que el usuario guarda, con su nombre, en IndexedDB (almacén propio `atlas-rally`): un índice ligero para la lista y el informe completo aparte (estadísticas y trazado simplificado a ≤ 2 000 puntos, ~70 KB para 10 h), nunca en localStorage. Se busca por nombre, se ordena por fecha, se abre, se renombra y se elimina. Todo lo leído se valida: un registro dañado se ignora.
+
+## Perfil y ajustes
+
+- **Perfil** (`features/profile/`, `components/profile/`): se abre con el avatar de la cabecera. Sin cuentas, correo, contraseña ni servidor: un id local, el nombre (obligatorio, hasta 30 caracteres, no tiene que ser real), la fecha de creación y la de modificación. El nombre va con las preferencias en `localStorage` (`atlas-nav:prefs`). La foto se elige del dispositivo, se encuadra en un círculo (arrastrar y zoom), se recorta y se reduce en el navegador a 256 × 256 (WebP o JPEG, objetivo ≤ 120 KB) y se guarda como imagen en IndexedDB (`atlas-profile`), nunca en localStorage ni como enlace a la galería. Si el navegador borra la foto, el perfil lo indica y deja elegir otra; un perfil dañado se descarta y se puede crear otro. Las estadísticas del perfil salen solo de datos locales (favoritos y recorridos guardados). No hay cifrado.
+- **Ajustes** (`components/settings/SettingsPanel.tsx`): apariencia (tema claro, oscuro o automático, estilo del mapa, etiquetas, mapa nocturno, color y modo nocturno del Modo Rally), navegación (vista al navegar, zoom, volver a seguir automáticamente, indicaciones adicionales, voz, medio de transporte, tipo de ruta, evitar autovías, pantalla limpia y mapa del Modo Rally), GPS y movimiento (alta precisión al navegar, bloqueo del ▶ al conducir), datos (favoritos, recorridos y su espacio, uso total; borrar recorridos o favoritos y restablecer ajustes, siempre con confirmación y sin tocar el perfil) y acerca de (versión de package.json, commit y fecha de compilación, fuentes y licencias de los datos). El color de la interfaz sigue al estilo del mapa: no hay un selector aparte.
 
 ## Arquitectura
 

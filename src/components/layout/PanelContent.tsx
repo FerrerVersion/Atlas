@@ -11,9 +11,11 @@ import { Spinner } from '@/components/ui/Controls'
 const loadRoute = () => import('@/components/navigation/RoutePanel')
 const loadSaved = () => import('@/components/saved/SavedPanel')
 const loadSettings = () => import('@/components/settings/SettingsPanel')
+const loadProfile = () => import('@/components/profile/ProfilePanel')
 const RoutePanel = lazy(() => loadRoute().then((m) => ({ default: m.RoutePanel })))
 const SavedPanel = lazy(() => loadSaved().then((m) => ({ default: m.SavedPanel })))
 const SettingsPanel = lazy(() => loadSettings().then((m) => ({ default: m.SettingsPanel })))
+const ProfilePanel = lazy(() => loadProfile().then((m) => ({ default: m.ProfilePanel })))
 
 if (typeof window !== 'undefined') {
   const idle = window.requestIdleCallback ?? ((fn: () => void) => setTimeout(fn, 1200))
@@ -86,13 +88,21 @@ export function PanelTabs({ variant = 'top' }: { variant?: 'top' | 'bottom' }) {
 export function PanelContent() {
   const tab = useAppStore((s) => s.panelTab)
   return (
-    <div id="panel-content" role="tabpanel" aria-labelledby={`tab-${tab}`} className="animate-fade-in" key={tab}>
+    <div
+      id="panel-content"
+      role="tabpanel"
+      // El Perfil no es una pestaña de la barra (se abre desde el avatar): lleva su propio nombre.
+      {...(tab === 'profile' ? { 'aria-label': 'Perfil' } : { 'aria-labelledby': `tab-${tab}` })}
+      className="animate-fade-in"
+      key={tab}
+    >
       <Suspense fallback={<Spinner className="mx-auto my-8 block h-5 w-5 text-slate-400" />}>
         {tab === 'explore' && <ExplorePanel />}
         {tab === 'route' && <RoutePanel />}
         {tab === 'styles' && <ThemeGallery />}
         {tab === 'saved' && <SavedPanel />}
         {tab === 'settings' && <SettingsPanel />}
+        {tab === 'profile' && <ProfilePanel />}
       </Suspense>
     </div>
   )

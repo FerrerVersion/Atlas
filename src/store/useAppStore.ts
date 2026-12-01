@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import type { UserProfile } from '@/features/profile/profile'
 import { favoriteForPlace, MAX_FAVORITES, newFavoriteId, type Favorite } from '@/features/favorites/favorites'
 import { persist, type PersistStorage, type StorageValue } from 'zustand/middleware'
 import type { Place } from '@/features/geocoding/geocodingService'
@@ -28,7 +29,8 @@ export interface FavoriteDraft {
 }
 
 export type UiMode = 'light' | 'dark' | 'system'
-export type PanelTab = 'explore' | 'route' | 'styles' | 'saved' | 'settings'
+/** `profile` no es una pestaña de la barra: se abre desde el avatar (y desde Ajustes). */
+export type PanelTab = 'explore' | 'route' | 'styles' | 'saved' | 'settings' | 'profile'
 
 export interface NavPrefs {
   profile: TravelProfile
@@ -39,7 +41,19 @@ export interface NavPrefs {
   cameraView: 'heading' | 'north'
   /** Modo Rally: color, modo noche y pantalla limpia (se recuerdan). */
   rally: RallyPrefs
+  /** Zoom al empezar a seguir la posición durante la navegación. */
+  navZoom: 15 | 16 | 17 | 18
+  /** Indicaciones adicionales: la maniobra «después» y la fila de medición en vivo. */
+  extraHints: boolean
+  /** En la vista libre, volver a seguir la posición tras 15 s sin tocar el mapa. */
+  autoRecenter: boolean
+  /** GPS de alta precisión durante la navegación (más batería). */
+  highAccuracy: boolean
+  /** Bloquear la simulación (▶) mientras se detecta que conduces. */
+  playLock: boolean
 }
+
+export const NAV_ZOOMS = [15, 16, 17, 18] as const
 
 export type RallyTheme = 'red' | 'yellow' | 'blue' | 'mono'
 export interface RallyPrefs {
@@ -78,6 +92,8 @@ export interface AppState {
   autoLoadRoads: boolean
   /** Pedir la ubicación y centrar el mapa al abrir la web. */
   navPrefs: NavPrefs
+  /** Perfil local (sin cuenta). null = aún no se ha creado. */
+  profile: UserProfile | null
   favorites: Favorite[]
   /** Marcadores de favoritos en el mapa. */
   showFavorites: boolean
@@ -161,6 +177,11 @@ export interface AppState {
   removeFavorite: (id: string) => void
   setRelocatingFavorite: (id: string | null) => void
   clearHistory: () => void
+  setProfile: (p: UserProfile | null) => void
+  /** Ajustes a sus valores de fábrica. Conserva el perfil, los favoritos y el historial. */
+  resetSettings: () => void
+  /** Borra todos los favoritos (el perfil y lo demás no se tocan). */
+  clearFavorites: () => void
 
   notify: (text: string, kind?: Toast['kind']) => void
   dismissToast: (id: number) => void
@@ -171,7 +192,7 @@ let toastId = 0
 /** Campos que se guardan en el navegador (preferencias del usuario). */
 type PersistedPrefs = Pick<
   AppState,
-  'themeId' | 'uiMode' | 'autoNightTheme' | 'showLabels' | 'autoLoadRoads' | 'navPrefs' | 'favorites' | 'showFavorites' | 'history' | 'lastView'
+  'themeId' | 'uiMode' | 'autoNightTheme' | 'showLabels' | 'autoLoadRoads' | 'navPrefs' | 'profile' | 'favorites' | 'showFavorites' | 'history' | 'lastView'
 >
 
 /**
@@ -212,24 +233,35 @@ export const prefsStorage: PersistStorage<PersistedPrefs> = {
   },
 }
 
+/** Ajustes con sus valores de fábrica («Restablecer ajustes» vuelve a estos). No incluye datos: perfil, favoritos, historial. */
+export const defaultSettings = () => ({
+  themeId: DEFAULT_THEME_ID,
+  uiMode: 'system' as UiMode,
+  autoNightTheme: false,
+  showLabels: true,
+  autoLoadRoads: true,
+  showFavorites: true,
+  navPrefs: {
+    profile: 'car',
+    cost: 'fastest',
+    avoidHighways: false,
+    voice: false,
+    cameraView: 'heading',
+    rally: { theme: 'red', night: false, clean: false, map: false },
+    navZoom: 17,
+    extraHints: true,
+    autoRecenter: true,
+    highAccuracy: true,
+    playLock: true,
+  } as NavPrefs,
+})
+
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
-      themeId: DEFAULT_THEME_ID,
-      uiMode: 'system',
-      autoNightTheme: false,
-      showLabels: true,
-      autoLoadRoads: true,
-      navPrefs: {
-        profile: 'car',
-        cost: 'fastest',
-        avoidHighways: false,
-        voice: false,
-        cameraView: 'heading',
-        rally: { theme: 'red', night: false, clean: false, map: false },
-      },
+      ...defaultSettings(),
+      profile: null,
       favorites: [],
-      showFavorites: true,
       favoriteDraft: null,
       relocatingFavoriteId: null,
       history: [],
@@ -387,6 +419,9 @@ export const useAppStore = create<AppState>()(
         })),
       setRelocatingFavorite: (relocatingFavoriteId) => set({ relocatingFavoriteId, sheetExpanded: false }),
       clearHistory: () => set({ history: [] }),
+      setProfile: (profile) => set({ profile }),
+      resetSettings: () => set(defaultSettings()),
+      clearFavorites: () => set({ favorites: [], favoriteDraft: null, relocatingFavoriteId: null }),
 
       notify: (text, kind = 'info') => {
         const id = ++toastId
@@ -407,6 +442,7 @@ export const useAppStore = create<AppState>()(
         showLabels: s.showLabels,
         autoLoadRoads: s.autoLoadRoads,
         navPrefs: s.navPrefs,
+        profile: s.profile,
         favorites: s.favorites,
         showFavorites: s.showFavorites,
         history: s.history,

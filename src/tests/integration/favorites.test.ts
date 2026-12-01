@@ -85,7 +85,7 @@ describe('favoritos: carga segura', () => {
       { favorites: [fav('Casa'), { roto: true }], showFavorites: 'quizá' },
       {
         themeId: 'classic', uiMode: 'system', autoNightTheme: false, showLabels: true, autoLoadRoads: true,
-        navPrefs: s.navPrefs, favorites: [], showFavorites: true, history: [], lastView: { lat: 0, lng: 0, zoom: 5 },
+        navPrefs: s.navPrefs, profile: null, favorites: [], showFavorites: true, history: [], lastView: { lat: 0, lng: 0, zoom: 5 },
       },
     )
     expect(out.favorites.map((f) => f.name)).toEqual(['Casa'])

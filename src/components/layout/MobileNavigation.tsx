@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { AvatarButton } from '@/components/profile/Avatar'
 import { SearchBar } from '@/components/search/SearchBar'
 import { useAppStore } from '@/store/useAppStore'
 import { PanelContent, PanelTabs } from './PanelContent'
@@ -31,9 +32,14 @@ export function MobileNavigation() {
   return (
     <>
       <header className="pointer-events-auto absolute inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))] z-[1000]">
-        <search className="glass block rounded-2xl p-1.5" aria-label="Buscar en el mapa">
-          <SearchBar size="md" />
-        </search>
+        <div className="flex items-center gap-2">
+          <search className="glass block min-w-0 flex-1 rounded-2xl p-1.5" aria-label="Buscar en el mapa">
+            <SearchBar size="md" />
+          </search>
+          <span className="glass grid shrink-0 place-items-center rounded-2xl p-1.5">
+            <AvatarButton size={40} />
+          </span>
+        </div>
       </header>
       <section
         aria-label="Panel"

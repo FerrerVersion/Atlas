@@ -220,7 +220,7 @@ export function tickMotion(state: MotionState, now: number, cfg: MotionConfig = 
 export const MIN_DRIVING_CONFIDENCE = 0.6
 
 /** La simulación (▶) se bloquea solo cuando se está conduciendo con suficiente confianza. */
-export const simulationBlocked = (m: MotionState) => m.status === 'driving'
+export const simulationBlocked = (m: MotionState, lockEnabled = true) => lockEnabled && m.status === 'driving'
 
 export const MOTION_TEXT: Record<MotionStatus, string> = {
   stationary: 'Detenido',

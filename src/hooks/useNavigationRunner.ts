@@ -122,7 +122,8 @@ export function useNavigationRunner() {
     return () => clearInterval(id)
   }, [active])
   // Si se detecta que conduce con la simulación en marcha, se detiene y manda el GPS real.
-  const driving = useNavStore((s) => simulationBlocked(s.motion))
+  const lock = useAppStore((s) => s.navPrefs.playLock)
+  const driving = useNavStore((s) => simulationBlocked(s.motion, lock))
   useEffect(() => {
     if (!driving || !simulating) return
     useNavStore.getState().setNavFlags({ simulating: false, following: true })
@@ -145,7 +146,8 @@ export function useNavigationRunner() {
     if (!active) return
     // Navegar es la acción que necesita el GPS: se pide (con aviso si se deniega) y en
     // alta precisión solo mientras dure la navegación.
-    setPreciseTracking(true)
+    // Alta precisión durante la navegación (si está activada en Ajustes; si no, la normal).
+    setPreciseTracking(useAppStore.getState().navPrefs.highAccuracy)
     startTracking()
     let lock: { release: () => Promise<void> } | null = null
     const nav = navigator as Navigator & { wakeLock?: { request: (t: 'screen') => Promise<{ release: () => Promise<void> }> } }

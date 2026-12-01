@@ -52,6 +52,8 @@ interface HudProps {
 
 function PortraitHUD({ route, st, street, eta }: HudProps) {
   const nav = useNavStore((s) => s.navigation)
+  // «Indicaciones adicionales» (Ajustes): medición en vivo y maniobra siguiente.
+  const extra = useAppStore((s) => s.navPrefs.extraHints)
   const live = useNavStore((s) => s.live)
   const accuracy = useNavStore((s) => s.userLocation?.accuracy ?? null)
   const target = st.next ?? st.current
@@ -86,7 +88,7 @@ function PortraitHUD({ route, st, street, eta }: HudProps) {
             </p>
           </div>
           <div className="order-last basis-full border-t border-slate-200/60 pt-1.5 dark:border-white/10">
-            <LiveTripStats live={live} simulating={nav.simulating} accuracy={accuracy} />
+            {extra && <LiveTripStats live={live} simulating={nav.simulating} accuracy={accuracy} />}
             <MotionNotice />
             <RecordingChip />
           </div>
@@ -101,6 +103,7 @@ function PortraitHUD({ route, st, street, eta }: HudProps) {
 
 function LandscapeHUD({ route, st, street, eta }: HudProps) {
   const nav = useNavStore((s) => s.navigation)
+  const extra = useAppStore((s) => s.navPrefs.extraHints)
   const live = useNavStore((s) => s.live)
   const accuracy = useNavStore((s) => s.userLocation?.accuracy ?? null)
   const now = useNow(1000)
@@ -129,7 +132,7 @@ function LandscapeHUD({ route, st, street, eta }: HudProps) {
             {!st.arrived && street && <p className="truncate text-xs text-slate-400">Por {street}</p>}
           </div>
         </section>
-        {after && after.type !== 'arrive' && (
+        {extra && after && after.type !== 'arrive' && (
           <section aria-label="Después" className="land-optional glass-strong flex items-center gap-2 rounded-2xl px-3 py-2">
             <span className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">Después</span>
             <ManeuverIcon type={after.type} className="h-5 w-5 shrink-0" />
@@ -154,9 +157,11 @@ function LandscapeHUD({ route, st, street, eta }: HudProps) {
               <p className="text-lg leading-none font-bold tabular-nums">{eta}</p>
             </div>
           </div>
-          <div className="land-stats border-t border-slate-200/60 pt-1.5 dark:border-white/10">
-            <LiveTripStats live={live} simulating={nav.simulating} accuracy={accuracy} />
-          </div>
+          {extra && (
+            <div className="land-stats border-t border-slate-200/60 pt-1.5 dark:border-white/10">
+              <LiveTripStats live={live} simulating={nav.simulating} accuracy={accuracy} />
+            </div>
+          )}
           <MotionNotice />
           <RecordingChip />
           <div className="flex items-center justify-between">
@@ -237,7 +242,8 @@ function RecordingChip() {
 
 /** Estado de la detección de conducción, solo cuando bloquea algo (no es ruido). */
 function MotionNotice() {
-  const blocked = useNavStore((s) => simulationBlocked(s.motion) && !s.navigation.simulating)
+  const lock = useAppStore((s) => s.navPrefs.playLock)
+  const blocked = useNavStore((s) => simulationBlocked(s.motion, lock) && !s.navigation.simulating)
   const status = useNavStore((s) => s.motion.status)
   const confidence = useNavStore((s) => s.motion.confidence)
   if (!blocked) return null

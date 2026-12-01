@@ -1,4 +1,4 @@
-import { createStore, del, get, keys, set, type UseStore } from 'idb-keyval'
+import { openLocalStore } from '@/utils/localStore'
 import type { KVBackend } from '@/utils/storage'
 import type { LatLngTuple } from '@/utils/distance'
 import { SPEED_BINS, type SpeedBin } from './config'
@@ -59,34 +59,8 @@ export interface TripDraft {
 
 let backend: KVBackend | null | undefined
 
-function idbBackend(): KVBackend | null {
-  if (typeof indexedDB === 'undefined') return null
-  try {
-    const store: UseStore = createStore('atlas-rally', 'trips')
-    return {
-      get: (k) => get(k, store),
-      set: (k, v) => set(k, v, store),
-      del: (k) => del(k, store),
-      keys: async () => ((await keys(store)) as unknown[]).filter((k): k is string => typeof k === 'string'),
-    }
-  } catch {
-    return null
-  }
-}
-
-/** Sin IndexedDB (modo privado antiguo, tests): memoria (dura lo que dure la sesión). */
-function memoryBackend(): KVBackend {
-  const m = new Map<string, unknown>()
-  return {
-    get: async <T,>(k: string) => structuredClone(m.get(k)) as T | undefined,
-    set: async (k, v) => void m.set(k, structuredClone(v)),
-    del: async (k) => void m.delete(k),
-    keys: async () => [...m.keys()],
-  }
-}
-
 function db(): KVBackend {
-  if (backend === undefined || backend === null) backend = idbBackend() ?? memoryBackend()
+  if (backend === undefined || backend === null) backend = openLocalStore('atlas-rally', 'trips')
   return backend
 }
 
@@ -260,6 +234,25 @@ export function deleteTrip(id: string): Promise<void> {
       (await listTrips()).filter((s) => s.id !== id),
     )
   })
+}
+
+/** Borra todos los recorridos guardados (el recorrido en curso y lo demás no se tocan). */
+export function deleteAllTrips(): Promise<void> {
+  return serial(async () => {
+    for (const k of await db().keys()) if (k.startsWith('trip:')) await db().del(k)
+    await db().set('index', [])
+  })
+}
+
+/** Espacio aproximado (bytes) de los recorridos guardados, leyéndolos del almacén. */
+export async function tripsStorageBytes(): Promise<number> {
+  let total = 0
+  for (const k of await db().keys()) {
+    if (!k.startsWith('trip:') && k !== 'index') continue
+    const v = await db().get<unknown>(k)
+    if (v !== undefined) total += new Blob([JSON.stringify(v)]).size
+  }
+  return total
 }
 
 export function newTrip(stats: TripStats, name: string, extra: { planned?: LatLngTuple[]; destination?: string } = {}): SavedTrip {

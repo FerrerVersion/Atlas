@@ -6,7 +6,7 @@ const current = () => {
   const s = useAppStore.getState()
   return {
     themeId: 'classic', uiMode: 'system' as const, autoNightTheme: false, showLabels: true, autoLoadRoads: true,
-    navPrefs: s.navPrefs, favorites: [], showFavorites: true, history: [], lastView: { lat: 39.47, lng: -0.38, zoom: 13 },
+    navPrefs: s.navPrefs, profile: null, favorites: [], showFavorites: true, history: [], lastView: { lat: 39.47, lng: -0.38, zoom: 13 },
   }
 }
 
