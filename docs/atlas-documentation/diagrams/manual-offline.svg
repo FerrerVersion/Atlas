@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="481.88976377952764" height="209.76377952755908" preserveAspectRatio="xMinYMin meet" viewBox="0 0 481 209" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="481.88976377952764" height="209.76377952755908"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-209)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0.0" y="0" width="229.60629921259846" height="209.76377952755908" rx="8" ry="8" style="stroke: rgb(8%,63%,29%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(97%,98%,98%); fill-rule: evenodd;"/>
+			<rect x="0.0" y="178.58267716535437" width="229.60629921259846" height="31.18110236220474" rx="8" ry="8" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,63%,29%); fill-rule: evenodd;"/>
+			<rect x="0.0" y="178.58267716535437" width="229.60629921259846" height="14.173228346456682" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,63%,29%); fill-rule: evenodd;"/>
+			<text x="83.69689960629923" y="188.78740157480317" style="font-family: Av-Demi; font-size: 10.5px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,377) scale(1,-1)">Sin conexión</text>
+			<text x="17.007874015748033" y="155.90551181102364" style="font-family: Sym; font-size: 8.8px;fill: rgb(11%,16%,23%); stroke:none;" transform="translate(0,311) scale(1,-1)">✓  Abrir Atlas (tras la primera visita)</text>
+			<text x="17.007874015748033" y="133.22834645669292" style="font-family: Sym; font-size: 8.8px;fill: rgb(11%,16%,23%); stroke:none;" transform="translate(0,266) scale(1,-1)">✓  Mapa y teselas ya vistos</text>
+			<text x="17.007874015748033" y="110.55118110236222" style="font-family: Sym; font-size: 8.8px;fill: rgb(11%,16%,23%); stroke:none;" transform="translate(0,221) scale(1,-1)">✓  Favoritos, historial, perfil y foto</text>
+			<text x="17.007874015748033" y="87.87401574803151" style="font-family: Sym; font-size: 8.8px;fill: rgb(11%,16%,23%); stroke:none;" transform="translate(0,175) scale(1,-1)">✓  Rutas por calles ya descargadas</text>
+			<text x="17.007874015748033" y="65.1968503937008" style="font-family: Sym; font-size: 8.8px;fill: rgb(11%,16%,23%); stroke:none;" transform="translate(0,130) scale(1,-1)">✓  Demo offline de Buñol</text>
+			<text x="17.007874015748033" y="42.51968503937009" style="font-family: Sym; font-size: 8.8px;fill: rgb(11%,16%,23%); stroke:none;" transform="translate(0,85) scale(1,-1)">✓  Historial Rally e informes</text>
+			<text x="17.007874015748033" y="19.842519685039377" style="font-family: Sym; font-size: 8.8px;fill: rgb(11%,16%,23%); stroke:none;" transform="translate(0,39) scale(1,-1)">✓  Ajustes y editor de mapas</text>
+			<rect x="252.28346456692918" y="0" width="229.60629921259846" height="209.76377952755908" rx="8" ry="8" style="stroke: rgb(91%,34%,4%); stroke-linecap: butt; stroke-width: 1.2; fill: rgb(97%,98%,98%); fill-rule: evenodd;"/>
+			<rect x="252.28346456692918" y="178.58267716535437" width="229.60629921259846" height="31.18110236220474" rx="8" ry="8" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,34%,4%); fill-rule: evenodd;"/>
+			<rect x="252.28346456692918" y="178.58267716535437" width="229.60629921259846" height="14.173228346456682" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(91%,34%,4%); fill-rule: evenodd;"/>
+			<text x="322.36186417322847" y="188.78740157480317" style="font-family: Av-Demi; font-size: 10.5px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,377) scale(1,-1)">Necesita conexión</text>
+			<text x="269.2913385826772" y="155.90551181102364" style="font-family: Sym; font-size: 8.8px;fill: rgb(11%,16%,23%); stroke:none;" transform="translate(0,311) scale(1,-1)">•  Primera visita</text>
+			<text x="269.2913385826772" y="133.22834645669292" style="font-family: Sym; font-size: 8.8px;fill: rgb(11%,16%,23%); stroke:none;" transform="translate(0,266) scale(1,-1)">•  Teselas de zonas nuevas</text>
+			<text x="269.2913385826772" y="110.55118110236222" style="font-family: Sym; font-size: 8.8px;fill: rgb(11%,16%,23%); stroke:none;" transform="translate(0,221) scale(1,-1)">•  Buscar lugares nuevos</text>
+			<text x="269.2913385826772" y="87.87401574803151" style="font-family: Sym; font-size: 8.8px;fill: rgb(11%,16%,23%); stroke:none;" transform="translate(0,175) scale(1,-1)">•  Descargar calles nuevas</text>
+			<text x="269.2913385826772" y="65.1968503937008" style="font-family: Sym; font-size: 8.8px;fill: rgb(11%,16%,23%); stroke:none;" transform="translate(0,130) scale(1,-1)">•  «¿Qué hay aquí?» (nombre de un punto)</text>
+			<text x="269.2913385826772" y="42.51968503937009" style="font-family: Sym; font-size: 8.8px;fill: rgb(11%,16%,23%); stroke:none;" transform="translate(0,85) scale(1,-1)">•  Cuenta y sincronización (próximamente)</text>
+			<text x="269.2913385826772" y="19.842519685039377" style="font-family: Sym; font-size: 8.8px;fill: rgb(11%,16%,23%); stroke:none;" transform="translate(0,39) scale(1,-1)">•  Pagos de Premium (próximamente)</text>
+		</g>
+	</g>
+</svg>

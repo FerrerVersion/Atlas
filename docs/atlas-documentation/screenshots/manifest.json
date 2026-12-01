@@ -1,0 +1,975 @@
+{
+  "dashboard/01-inicio-escritorio.webp": {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1.25,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [
+      {
+        "n": 1,
+        "label": "Buscador",
+        "box": {
+          "x": 70,
+          "y": 93,
+          "width": 316,
+          "height": 24
+        }
+      },
+      {
+        "n": 2,
+        "label": "Pesta\u00f1as",
+        "box": {
+          "x": 33,
+          "y": 141,
+          "width": 70,
+          "height": 50.5
+        }
+      },
+      {
+        "n": 3,
+        "label": "Accesos r\u00e1pidos",
+        "box": {
+          "x": 33,
+          "y": 276,
+          "width": 92.734375,
+          "height": 32
+        }
+      },
+      {
+        "n": 4,
+        "label": "Categor\u00edas de lugares",
+        "box": {
+          "x": 33,
+          "y": 392.5,
+          "width": 113.671875,
+          "height": 32
+        }
+      },
+      {
+        "n": 5,
+        "label": "Perfil",
+        "box": {
+          "x": 363,
+          "y": 33,
+          "width": 36,
+          "height": 36
+        }
+      },
+      {
+        "n": 6,
+        "label": "Estilo del mapa",
+        "box": {
+          "x": 1219,
+          "y": 21,
+          "width": 40,
+          "height": 40
+        }
+      },
+      {
+        "n": 7,
+        "label": "Zoom",
+        "box": {
+          "x": 1219,
+          "y": 79,
+          "width": 40,
+          "height": 40
+        }
+      },
+      {
+        "n": 8,
+        "label": "Mi ubicaci\u00f3n",
+        "box": {
+          "x": 1219,
+          "y": 179,
+          "width": 40,
+          "height": 40
+        }
+      },
+      {
+        "n": 9,
+        "label": "Cargar calles",
+        "box": {
+          "x": 1219,
+          "y": 305,
+          "width": 40,
+          "height": 40
+        }
+      },
+      {
+        "n": 10,
+        "label": "Atribuci\u00f3n",
+        "box": {
+          "x": 1059.125,
+          "y": 776,
+          "width": 210.875,
+          "height": 14
+        }
+      }
+    ],
+    "caption": "Pantalla principal en el ordenador"
+  },
+  "dashboard/03-busqueda-resultados.webp": {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1.25,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [
+      {
+        "n": 1,
+        "label": "Texto buscado",
+        "box": {
+          "x": 70,
+          "y": 93,
+          "width": 292,
+          "height": 24
+        }
+      },
+      {
+        "n": 2,
+        "label": "Resultado con tipo y lugar",
+        "box": {
+          "x": 34,
+          "y": 142,
+          "width": 364,
+          "height": 56
+        }
+      }
+    ],
+    "caption": ""
+  },
+  "dashboard/04-ficha-lugar.webp": {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1.25,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [
+      {
+        "n": 1,
+        "label": "Nombre real (OSM)",
+        "box": {
+          "x": 102,
+          "y": 220.5,
+          "width": 192,
+          "height": 20
+        }
+      },
+      {
+        "n": 2,
+        "label": "Ir aqu\u00ed",
+        "box": {
+          "x": 50,
+          "y": 308.5,
+          "width": 162,
+          "height": 40
+        }
+      },
+      {
+        "n": 3,
+        "label": "Guardar en favoritos",
+        "box": {
+          "x": 306,
+          "y": 220.5,
+          "width": 32,
+          "height": 32
+        }
+      }
+    ],
+    "caption": ""
+  },
+  "dashboard/05-lugares-interes.webp": {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1.25,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [
+      {
+        "n": 1,
+        "label": "Categor\u00eda activa",
+        "box": {
+          "x": 33,
+          "y": 561,
+          "width": 121.390625,
+          "height": 32
+        }
+      }
+    ],
+    "caption": ""
+  },
+  "dashboard/06-menu-mapa.webp": {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1.25,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [
+      {
+        "n": 1,
+        "label": "Men\u00fa del mapa",
+        "box": {
+          "x": 664,
+          "y": 33.109375,
+          "width": 208,
+          "height": 313.890625
+        }
+      }
+    ],
+    "caption": ""
+  },
+  "dashboard/02-inicio-movil.webp": {
+    "width": 390,
+    "height": 844,
+    "dpr": 2.0,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [
+      {
+        "n": 1,
+        "label": "Buscador",
+        "box": {
+          "x": 56,
+          "y": 27.578125,
+          "width": 240,
+          "height": 22.84375
+        }
+      },
+      {
+        "n": 2,
+        "label": "Perfil",
+        "box": {
+          "x": 331,
+          "y": 19,
+          "width": 40,
+          "height": 40
+        }
+      },
+      {
+        "n": 3,
+        "label": "Panel deslizable",
+        "box": {
+          "x": 9,
+          "y": 737,
+          "width": 74.390625,
+          "height": 50.5
+        }
+      }
+    ],
+    "caption": ""
+  },
+  "navigation/06b-mi-ubicacion.webp": {
+    "width": 390,
+    "height": 844,
+    "dpr": 2.0,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [
+      {
+        "n": 1,
+        "label": "Tu posici\u00f3n",
+        "box": {
+          "x": 185,
+          "y": 412,
+          "width": 20,
+          "height": 20
+        }
+      },
+      {
+        "n": 2,
+        "label": "Mi ubicaci\u00f3n",
+        "box": {
+          "x": 333,
+          "y": 243,
+          "width": 40,
+          "height": 40
+        }
+      }
+    ],
+    "caption": ""
+  },
+  "navigation/07-ruta-con-parada.webp": {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1.25,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [
+      {
+        "n": 1,
+        "label": "Origen",
+        "box": {
+          "x": 96,
+          "y": 213.5,
+          "width": 100,
+          "height": 20
+        }
+      },
+      {
+        "n": 2,
+        "label": "Parada",
+        "box": {
+          "x": 96,
+          "y": 261.5,
+          "width": 132,
+          "height": 20
+        }
+      },
+      {
+        "n": 3,
+        "label": "Destino",
+        "box": {
+          "x": 96,
+          "y": 309.5,
+          "width": 132,
+          "height": 20
+        }
+      },
+      {
+        "n": 4,
+        "label": "Resumen",
+        "box": {
+          "x": 49,
+          "y": 565.5,
+          "width": 141.09375,
+          "height": 32
+        }
+      },
+      {
+        "n": 5,
+        "label": "Iniciar",
+        "box": {
+          "x": 286.265625,
+          "y": 577.5,
+          "width": 96.734375,
+          "height": 40
+        }
+      },
+      {
+        "n": 6,
+        "label": "Ajustar a la ruta",
+        "box": {
+          "x": 1219,
+          "y": 263,
+          "width": 40,
+          "height": 40
+        }
+      }
+    ],
+    "caption": ""
+  },
+  "navigation/08-instrucciones.webp": {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1.25,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [
+      {
+        "n": 1,
+        "label": "Indicaciones paso a paso",
+        "box": {
+          "x": 33,
+          "y": 394.5,
+          "width": 366,
+          "height": 373
+        }
+      }
+    ],
+    "caption": ""
+  },
+  "navigation/09-navegacion-escritorio.webp": {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1.25,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [
+      {
+        "n": 1,
+        "label": "Pr\u00f3xima maniobra",
+        "box": {
+          "x": 352,
+          "y": 16,
+          "width": 576,
+          "height": 100
+        }
+      },
+      {
+        "n": 2,
+        "label": "Modo Rally",
+        "box": {
+          "x": 831,
+          "y": 693.5,
+          "width": 40,
+          "height": 40
+        }
+      },
+      {
+        "n": 3,
+        "label": "Simular recorrido",
+        "box": {
+          "x": 655,
+          "y": 693.5,
+          "width": 40,
+          "height": 40
+        }
+      },
+      {
+        "n": 4,
+        "label": "Salir",
+        "box": {
+          "x": 875,
+          "y": 693.5,
+          "width": 40,
+          "height": 40
+        }
+      }
+    ],
+    "caption": ""
+  },
+  "navigation/10-ruta-movil.webp": {
+    "width": 390,
+    "height": 844,
+    "dpr": 2.0,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "navigation/11-navegacion-movil.webp": {
+    "width": 390,
+    "height": 844,
+    "dpr": 2.0,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [
+      {
+        "n": 1,
+        "label": "Maniobra y distancia",
+        "box": {
+          "x": 12,
+          "y": 12,
+          "width": 366,
+          "height": 100
+        }
+      }
+    ],
+    "caption": ""
+  },
+  "navigation/12-navegacion-horizontal.webp": {
+    "width": 844,
+    "height": 390,
+    "dpr": 1.8957345971563981,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "rally/13-rally-horizontal.webp": {
+    "width": 915,
+    "height": 412,
+    "dpr": 1.7486338797814207,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [
+      {
+        "n": 1,
+        "label": "Velocidad",
+        "box": {
+          "x": 26.875,
+          "y": 138.953125,
+          "width": 171.46875,
+          "height": 93.921875
+        }
+      },
+      {
+        "n": 2,
+        "label": "Curva actual",
+        "box": {
+          "x": 329.3125,
+          "y": 276.40625,
+          "width": 201.046875,
+          "height": 23.359375
+        }
+      },
+      {
+        "n": 3,
+        "label": "Distancia",
+        "box": {
+          "x": 383.234375,
+          "y": 330.03125,
+          "width": 93.203125,
+          "height": 35.015625
+        }
+      },
+      {
+        "n": 4,
+        "label": "Siguiente",
+        "box": {
+          "x": 649.078125,
+          "y": 89,
+          "width": 251.296875,
+          "height": 85.578125
+        }
+      }
+    ],
+    "caption": ""
+  },
+  "rally/14-rally-variante.webp": {
+    "width": 915,
+    "height": 412,
+    "dpr": 1.7486338797814207,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "rally/15-historial-rally.webp": {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1.25,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [
+      {
+        "n": 1,
+        "label": "Recorrido guardado",
+        "box": {
+          "x": 33,
+          "y": 546,
+          "width": 246,
+          "height": 36
+        }
+      }
+    ],
+    "caption": ""
+  },
+  "rally/16-informe-recorrido.webp": {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1.25,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [
+      {
+        "n": 1,
+        "label": "Trazado coloreado por velocidad",
+        "box": {
+          "x": 0,
+          "y": 64.1875,
+          "width": 684.640625,
+          "height": 735.8125
+        }
+      },
+      {
+        "n": 2,
+        "label": "Perfil de velocidades",
+        "box": {
+          "x": 717.03125,
+          "y": 148.8125,
+          "width": 253.78125,
+          "height": 22.796875
+        }
+      },
+      {
+        "n": 3,
+        "label": "Estad\u00edsticas",
+        "box": {
+          "x": 700.03125,
+          "y": 289.671875,
+          "width": 182.125,
+          "height": 131.578125
+        }
+      }
+    ],
+    "caption": ""
+  },
+  "rally/17-informe-completo.webp": {
+    "width": 1280,
+    "height": 1500,
+    "dpr": 1.25,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "dashboard/18-favoritos-mapa.webp": {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1.25,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [
+      {
+        "n": 1,
+        "label": "Favorito en el mapa",
+        "box": {
+          "x": 673,
+          "y": 321,
+          "width": 26,
+          "height": 26
+        }
+      }
+    ],
+    "caption": ""
+  },
+  "dashboard/19-favoritos-lista.webp": {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1.25,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "dashboard/20-guardar-favorito.webp": {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1.25,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "settings/21-galeria-estilos.webp": {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1.25,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "settings/tema-dark-premium.webp": {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1.25,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "settings/tema-cyberpunk.webp": {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1.25,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "settings/tema-blueprint.webp": {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1.25,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "settings/tema-retro-arcade.webp": {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1.25,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "settings/tema-fantasy.webp": {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1.25,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "settings/tema-satellite.webp": {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1.25,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "settings/tema-topographic.webp": {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1.25,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "settings/tema-hand-drawn.webp": {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1.25,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "settings/tema-minimal.webp": {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1.25,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "settings/tema-classic.webp": {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1.25,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "profile/22-crear-perfil.webp": {
+    "width": 1280,
+    "height": 1600,
+    "dpr": 1.25,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "profile/23-perfil.webp": {
+    "width": 1280,
+    "height": 1600,
+    "dpr": 1.25,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "settings/24-ajustes.webp": {
+    "width": 366,
+    "height": 2809.109375,
+    "dpr": 2.0,
+    "offset": {
+      "x": 33,
+      "y": 203.5
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "settings/24a-ajustes-apariencia.webp": {
+    "width": 366,
+    "height": 516,
+    "dpr": 2.0,
+    "offset": {
+      "x": 33,
+      "y": 379.5
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "settings/24b-ajustes-navegacion.webp": {
+    "width": 366,
+    "height": 810,
+    "dpr": 2.0,
+    "offset": {
+      "x": 33,
+      "y": 772.5
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "settings/24c-ajustes-gps-y-movimiento.webp": {
+    "width": 366,
+    "height": 292,
+    "dpr": 2.0,
+    "offset": {
+      "x": 33,
+      "y": 747.5
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "settings/24d-ajustes-datos-y-almacenamiento.webp": {
+    "width": 366,
+    "height": 547.109375,
+    "dpr": 2.0,
+    "offset": {
+      "x": 33,
+      "y": 1035.5
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "settings/24e-ajustes-acerca-de-atlas.webp": {
+    "width": 366,
+    "height": 356,
+    "dpr": 2.0,
+    "offset": {
+      "x": 33,
+      "y": 1211.609375
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "settings/25-editor-mapas.webp": {
+    "width": 1280,
+    "height": 800,
+    "dpr": 1.25,
+    "offset": {
+      "x": 0,
+      "y": 0
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "profile/26-cuenta-entrar.webp": {
+    "width": 366,
+    "height": 521.5,
+    "dpr": 2.0,
+    "offset": {
+      "x": 33,
+      "y": 203.5
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "profile/27-cuenta-crear.webp": {
+    "width": 366,
+    "height": 625.5,
+    "dpr": 2.0,
+    "offset": {
+      "x": 33,
+      "y": 203.5
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "profile/28-cuenta-gratis.webp": {
+    "width": 366,
+    "height": 1567.5,
+    "dpr": 2.0,
+    "offset": {
+      "x": 33,
+      "y": 203.5
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "profile/29-sincronizacion-vista-previa.webp": {
+    "width": 366,
+    "height": 1434.5,
+    "dpr": 2.0,
+    "offset": {
+      "x": 33,
+      "y": 203.5
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "profile/30-cuenta-premium-sincronizada.webp": {
+    "width": 366,
+    "height": 1255.5,
+    "dpr": 2.0,
+    "offset": {
+      "x": 33,
+      "y": 203.5
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "profile/31-seguridad-cuenta.webp": {
+    "width": 366,
+    "height": 1387.5,
+    "dpr": 2.0,
+    "offset": {
+      "x": 33,
+      "y": 203.5
+    },
+    "marks": [],
+    "caption": ""
+  },
+  "profile/32-premium-oferta.webp": {
+    "width": 366,
+    "height": 556.5,
+    "dpr": 2.0,
+    "offset": {
+      "x": 33,
+      "y": 882
+    },
+    "marks": [],
+    "caption": ""
+  }
+}
