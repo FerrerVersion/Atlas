@@ -94,6 +94,14 @@ jobs:
         run: npm run stripe:mock
       - name: Integración y pentest automatizado
         run: npm run test:cloud
+      - name: Variables públicas de la pila local para el servidor de desarrollo
+        # Las e2e de la nube usan `vite` (dev), que lee .env.development.local. En local ese
+        # archivo existe (ignorado por git); aquí se crea con la URL y la clave anon de
+        # demostración que publica la CLI para la pila local (no son secretos).
+        run: |
+          npx supabase status -o json > /tmp/sb.json
+          node -e "const s=require('/tmp/sb.json');require('fs').writeFileSync('.env.development.local','VITE_SUPABASE_URL='+s.API_URL+'\\nVITE_SUPABASE_ANON_KEY='+s.ANON_KEY+'\\n')"
+          grep -c VITE_SUPABASE .env.development.local
       - run: npx playwright install --with-deps chromium
       - name: e2e de la nube (cuenta, MFA, migración, Premium)
         run: npm run test:e2e:cloud

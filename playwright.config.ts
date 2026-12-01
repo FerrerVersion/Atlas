@@ -9,7 +9,8 @@ export default defineConfig({
   // Pocas instancias: los tests usan mapas y builds reales y son sensibles a la carga de CPU.
   workers: 1,
   retries: process.env.CI ? 1 : 0,
-  reporter: [['list']],
+  // En CI, además, una anotación por prueba fallida (visible en GitHub sin iniciar sesión).
+  reporter: process.env.CI ? [['github'], ['list']] : [['list']],
   use: {
     baseURL: 'http://localhost:4173',
     trace: 'retain-on-failure',

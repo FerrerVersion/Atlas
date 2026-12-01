@@ -11,7 +11,8 @@ export default defineConfig({
   testDir: './e2e/cloud',
   timeout: 90_000,
   workers: 1,
-  reporter: [['list']],
+  // En CI, además, una anotación por prueba fallida (visible en GitHub sin iniciar sesión).
+  reporter: process.env.CI ? [['github'], ['list']] : [['list']],
   use: {
     baseURL: 'http://localhost:5173',
     trace: 'retain-on-failure',
