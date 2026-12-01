@@ -3,7 +3,10 @@ name: Seguridad
 # Controles de seguridad de Atlas. Se ejecuta en cada push y PR, cada semana (dependencias
 # nuevas vulnerables) y antes de publicar (deploy.yml lo llama y no publica si falla).
 on:
+  # En push solo main: el resto de ramas (p. ej. las de Dependabot) se comprueban con su
+  # pull request, sin ejecutarse dos veces.
   push:
+    branches: [main]
   pull_request:
   schedule:
     - cron: '23 5 * * 1'
