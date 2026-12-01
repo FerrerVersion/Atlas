@@ -1,0 +1,16 @@
+# Avisos y PR semanales de actualizaciones de seguridad (npm y acciones de GitHub).
+# Cada PR pasa por el flujo «Seguridad» antes de poder fusionarse.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      menores:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

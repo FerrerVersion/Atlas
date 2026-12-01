@@ -1,10 +1,13 @@
 import '@/styles/report.css'
 import { useState } from 'react'
-import { Map as MapIcon, Pencil, Save, Trash2, X } from 'lucide-react'
+import { Download, Map as MapIcon, Pencil, Save, Sparkles, Trash2, X } from 'lucide-react'
+import { cloudConfig } from '@/features/cloud/config'
+import { downloadGpx } from '@/features/rally/gpx'
 import { SPEED_BINS, type SpeedBin } from '@/features/rally/config'
 import { formatMs, type SpeedShare, type TripStats } from '@/features/rally/tripStats'
 import { checkTripName, deleteTrip, isPersistent, newTrip, renameTrip, saveTrip, TRIP_NAME_MAX, tripsChanged } from '@/features/rally/tripStore'
 import { useAppStore } from '@/store/useAppStore'
+import { useCloudStore } from '@/store/useCloudStore'
 import { useRallyStore } from '@/store/useRallyStore'
 import { TripMap } from './TripMap'
 
@@ -241,6 +244,47 @@ function NewActions() {
 }
 
 /** Del historial: renombrar, eliminar o cerrar. */
+/**
+ * Exportar GPX (Atlas Premium). Se genera en el dispositivo: el permiso lo calcula el
+ * servidor y aquí solo decide qué se muestra (ver ATLAS_PREMIUM.md, «límites honestos»).
+ */
+function GpxButton() {
+  const trip = useRallyStore((s) => s.report?.trip)
+  const allowed = useCloudStore((s) => s.entitlements.includes('gpx_export'))
+  const [ask, setAsk] = useState(false)
+  if (!trip) return null
+  return (
+    <>
+      <button
+        type="button"
+        className="trip-btn"
+        onClick={() => {
+          if (!allowed) return setAsk(true)
+          downloadGpx(trip)
+          useAppStore.getState().notify('GPX descargado.', 'success')
+        }}
+      >
+        <Download className="h-4 w-4" /> Exportar GPX
+      </button>
+      {ask && (
+        <p className="trip-error" role="status" data-testid="gpx-premium">
+          <Sparkles className="inline h-3.5 w-3.5" aria-hidden="true" /> Exportar en GPX es parte de Atlas Premium.{' '}
+          <button
+            type="button"
+            className="underline"
+            onClick={() => {
+              useRallyStore.getState().closeReport()
+              useAppStore.getState().setPanelTab('cloud')
+            }}
+          >
+            Ver Premium
+          </button>
+        </p>
+      )}
+    </>
+  )
+}
+
 function SavedActions() {
   const report = useRallyStore((s) => s.report)!
   const trip = report.trip!
@@ -290,6 +334,7 @@ function SavedActions() {
       <button type="button" className="trip-btn" onClick={() => setRenaming(true)}>
         <Pencil className="h-4 w-4" /> Renombrar
       </button>
+      {cloudConfig.enabled && <GpxButton />}
       <button
         type="button"
         className="trip-btn danger"

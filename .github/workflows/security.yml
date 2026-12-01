@@ -1,0 +1,111 @@
+name: Seguridad
+
+# Controles de seguridad de Atlas. Se ejecuta en cada push y PR, cada semana (dependencias
+# nuevas vulnerables) y antes de publicar (deploy.yml lo llama y no publica si falla).
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seguridad-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  estatico:
+    name: Secretos, configuración, código y dependencias
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Acciones fijadas por SHA (cadena de suministro); el comentario indica la versión.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0 # historial completo para buscar secretos
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Secretos (archivos e historial)
+        run: node scripts/security/scan-secrets.mjs --history
+      - name: Configuración de seguridad (Auth, RLS, search_path, GRANT, VITE_)
+        run: node scripts/security/check-config.mjs
+      - name: Análisis estático (oxlint)
+        run: npm run lint
+      - name: Tipos
+        run: npm run typecheck
+      - name: Pruebas unitarias (incluye CSP y saneado de datos)
+        run: npm test
+      # Bloquea vulnerabilidades ALTAS o CRÍTICAS (también de compilación). Las moderadas
+      # aceptadas están documentadas en docs/security/ATLAS_SECURITY_AUDIT.md (M-9).
+      - name: Auditoría de dependencias
+        run: npm audit --audit-level=high
+      - name: Compilación con CSP
+        run: |
+          npm run build
+          grep -q 'http-equiv="Content-Security-Policy"' dist/index.html
+          # (no «! grep»: con bash -e una orden negada nunca hace fallar el paso)
+          if grep -q ' onload=' dist/index.html; then echo "Manejador en línea en index.html (la CSP lo bloquearía)"; exit 1; fi
+
+  backend:
+    name: Base de datos, RLS, funciones y pentest (Supabase local)
+    needs: estatico
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Secretos de PRUEBA para las funciones (aleatorios, solo en este runner)
+        run: |
+          cat > supabase/functions/.env <<ENV
+          STRIPE_SECRET_KEY=sk_test_ci$(openssl rand -hex 12)
+          STRIPE_WEBHOOK_SECRET=whsec_ci$(openssl rand -hex 16)
+          STRIPE_PRICE_MONTHLY=price_atlas_monthly_test
+          STRIPE_PRICE_YEARLY=price_atlas_yearly_test
+          SITE_URL=http://localhost:5173
+          ALLOWED_ORIGINS=http://localhost:5173,http://localhost:4173
+          RECONCILE_SECRET=$(openssl rand -hex 24)
+          STRIPE_API_HOST=host.docker.internal
+          STRIPE_API_PORT=12111
+          STRIPE_API_PROTOCOL=http
+          ENV
+      - name: Pila local de Supabase
+        run: npx supabase start -x studio,imgproxy,logflare,vector,realtime,supavisor
+      - name: Revisión de migraciones (linter de Supabase)
+        run: npx supabase db lint --level warning --fail-on error
+      - name: Pruebas SQL (esquema, RLS, Storage, endurecimiento)
+        run: npx supabase test db
+      - name: stripe-mock (validación oficial de la API de Stripe)
+        run: npm run stripe:mock
+      - name: Integración y pentest automatizado
+        run: npm run test:cloud
+      - run: npx playwright install --with-deps chromium
+      - name: e2e de la nube (cuenta, MFA, migración, Premium)
+        run: npm run test:e2e:cloud
+      - if: always()
+        run: npx supabase stop --no-backup
+
+  e2e:
+    name: e2e de la app (navegación y offline, con CSP)
+    needs: estatico
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e

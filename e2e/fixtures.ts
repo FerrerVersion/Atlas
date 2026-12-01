@@ -21,11 +21,11 @@ const PNG_1PX = Buffer.from(
 
 export async function mockServices(page: Page) {
   // Teselas: imagen vacía (evita tráfico a los servidores de teselas).
-  await page.route(/(tile\.openstreetmap\.org|arcgisonline\.com|opentopomap\.org)/, (route) =>
+  await page.route(/^https:\/\/[^/]*(tile\.openstreetmap\.org|arcgisonline\.com|opentopomap\.org)\//, (route) =>
     route.fulfill({ status: 200, contentType: 'image/png', body: PNG_1PX }),
   )
   // Photon: busca entre lugares/calles reales del extracto.
-  await page.route(/photon\.komoot\.io/, (route) => {
+  await page.route(/^https:\/\/photon\.komoot\.io\//, (route) => {
     const q = norm(new URL(route.request().url()).searchParams.get('q') ?? '')
     const features: unknown[] = []
     if ('bunol'.startsWith(q) || q.startsWith('bunol')) {
@@ -53,11 +53,12 @@ export async function mockServices(page: Page) {
     return route.fulfill({ json: { features } })
   })
   // Nominatim: sin resultados (la app debe mostrar solo coordenadas, sin inventar nombres).
-  await page.route(/nominatim\.openstreetmap\.org/, (route) =>
+  await page.route(/^https:\/\/nominatim\.openstreetmap\.org\//, (route) =>
     route.fulfill({ json: route.request().url().includes('/reverse') ? { error: 'Unable to geocode' } : [] }),
   )
   // Overpass: red viaria o POIs reales del extracto.
-  await page.route(/overpass|maps\.mail\.ru/, (route) => {
+  // Solo hosts externos (en el servidor de desarrollo hay módulos con «overpass» en la ruta).
+  await page.route(/^https:\/\/([^/]*overpass[^/]*|maps\.mail\.ru)\//, (route) => {
     const body = new URLSearchParams(route.request().postData() ?? '').get('data') ?? ''
     return route.fulfill({ json: body.includes('out center') ? pois : roads })
   })
