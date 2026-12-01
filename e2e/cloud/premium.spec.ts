@@ -108,7 +108,9 @@ test('Premium: precios de la configuración, pago en Stripe, activación SOLO po
   // Cancelación al final del periodo (desde el portal) → la app lo refleja.
   sub.cancelAtPeriodEnd = true
   await webhook(event('customer.subscription.updated', { id: sub.id }))
+  // El enlace #premium abre solo el panel de la cuenta al arrancar: se espera a la app
+  // (pulsar «Ajustes» a la vez competía con ella en máquinas lentas, como las de CI).
   await page.goto('/#premium')
-  await openCloudPanel(page)
+  await expect(page.getByTestId('cloud-panel')).toBeVisible({ timeout: 20_000 })
   await expect(page.getByTestId('premium-status')).toContainText(/Cancelada: Premium hasta el/)
 })
