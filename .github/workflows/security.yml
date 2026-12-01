@@ -13,8 +13,10 @@ on:
 permissions:
   contents: read
 
+# El grupo incluye el flujo que lo lanza (en un flujo reutilizable, github.workflow es el
+# del llamante): así la ejecución propia y la que lanza deploy.yml no se cancelan entre sí.
 concurrency:
-  group: seguridad-${{ github.ref }}
+  group: seguridad-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
