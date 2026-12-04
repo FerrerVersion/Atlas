@@ -38,6 +38,9 @@ export function MapSync() {
   }, [map, setViewBBox])
 
   // La vista se guarda cuando el mapa se detiene (en navegación se mueve en cada fotograma).
+  // Mientras la navegación sigue al vehículo no se guarda: el mapa lo mueve la app, no la
+  // persona, y en equipos lentos las pausas entre fotogramas superan la espera y escribirían
+  // en localStorage durante el trayecto.
   const settle = useRef<ReturnType<typeof setTimeout> | null>(null)
   useMapEvents({
     moveend: () => {
@@ -45,7 +48,8 @@ export function MapSync() {
       settle.current = setTimeout(() => {
         const c = map.getCenter()
         const b = map.getBounds()
-        setLastView({ lat: c.lat, lng: c.lng, zoom: map.getZoom() })
+        const { active, following } = useNavStore.getState().navigation
+        if (!(active && following)) setLastView({ lat: c.lat, lng: c.lng, zoom: map.getZoom() })
         setViewBBox({ south: b.getSouth(), north: b.getNorth(), west: b.getWest(), east: b.getEast() })
       }, 150)
     },
