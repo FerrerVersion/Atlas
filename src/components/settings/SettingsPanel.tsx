@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link } from '@/app/Link'
 import { ChevronRight, Cloud, Database, ImagePlus, Info, Monitor, Moon, Navigation, Palette, RotateCcw, Satellite, Sun, Trash2 } from 'lucide-react'
 import { Avatar } from '@/components/profile/Avatar'
 import { Button } from '@/components/ui/Button'

@@ -37,7 +37,7 @@ flowchart LR
 | Paquete | Para qué |
 |---|---|
 | `react`, `react-dom` | Interfaz |
-| `react-router` | Rutas `/` y `/custom` |
+| Enrutador propio (`src/app/navigation.ts`, `Link.tsx`, `router.tsx`) | Rutas `/` y `/custom` con la API del historial; sustituye a `react-router` (29 KB comprimidos menos) |
 | `zustand` | Estado global |
 | `leaflet`, `react-leaflet` | Mapa |
 | `lucide-react` | Iconos |

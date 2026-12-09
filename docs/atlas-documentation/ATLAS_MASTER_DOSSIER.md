@@ -284,7 +284,7 @@ Ninguno requiere clave API:
 ### Gestión de datos de mapas
 
 - **Caché de IndexedDB** (`atlas-nav/kv`): 7 días de caducidad, como máximo 400 consultas y unos 200 MB. Lo caducado se borra al abrir la app.
-- **Teselas:** las guarda el service worker durante 14 días (como máximo 3.000).
+- **Teselas:** el service worker guarda una copia durante 14 días (como máximo 3.000) para usarla sin conexión; con red se piden al servidor, que decide si han cambiado.
 
 ---
 
@@ -666,7 +666,7 @@ Resumen; el detalle está en [ATLAS_TECHNICAL_ARCHITECTURE.md](ATLAS_TECHNICAL_A
 | Capa | Tecnología |
 |---|---|
 | Lenguaje | TypeScript 7 (estricto), SQL (PostgreSQL 17), TypeScript en Deno (Edge Functions) |
-| Interfaz | React 19, React Router 7, Tailwind CSS 4, Lucide React |
+| Interfaz | React 19, Tailwind CSS 4, Lucide React; rutas con un enrutador propio (`src/app/navigation.ts`) |
 | Mapas | Leaflet 1.9, React-Leaflet |
 | Estado | Zustand 5 (`useAppStore` persistente, `useNavStore` en memoria, `useRallyStore`, `useCloudStore`) |
 | Almacenamiento | localStorage (preferencias), IndexedDB con idb-keyval (caché, recorridos, foto, mapas propios, cola de sincronización) |
@@ -755,7 +755,7 @@ Resumen; el detalle está en [ATLAS_SECURITY_OVERVIEW.md](ATLAS_SECURITY_OVERVIE
 | Aspecto | Comportamiento |
 |---|---|
 | **Instalación** | PWA con manifiesto (`display: standalone`, nombre «Atlas · Navegación», iconos de 192 y 512 px, *maskable*). Se instala desde el menú del navegador («Instalar aplicación» o «Añadir a pantalla de inicio»). Actualización automática (`autoUpdate`) |
-| **Service worker** | Workbox: precarga el código de la app (JS, CSS, HTML, SVG, fuentes latinas). **Teselas**: primero la copia local (14 días, máx. 3.000). La demo offline y la librería de la nube solo se guardan en quien las usa. **Nunca** guarda respuestas de Supabase ni de Stripe |
+| **Service worker** | Workbox: precarga el código de la app (JS, CSS, HTML, SVG, fuentes latinas). **Teselas**: primero la red, respetando las cabeceras de caché de cada servidor; la copia local (14 días, máx. 3.000) se usa sin conexión o si la red tarda más de 4 s. La demo offline y la librería de la nube solo se guardan en quien las usa. **Nunca** guarda respuestas de Supabase ni de Stripe |
 | **Almacenamiento local** | `localStorage` → `atlas-nav:prefs` (preferencias, favoritos, perfil, historial de búsqueda), `atlas-cloud:*` (sesión y preferencias de la nube). **IndexedDB** → `atlas-nav/kv` (caché de Overpass y mapas propios), `atlas-rally/trips` (recorridos), `atlas-profile/kv` (foto), `atlas-sync/state` (cola de sincronización) |
 | **Sin conexión funciona** | Abrir la app; el mapa y las teselas ya visitados; la búsqueda entre lugares ya cargados, favoritos e historial; **rutas por calles ya descargadas** (y por la demo offline de Buñol); favoritos; Historial Rally e informes; perfil; ajustes; editor de mapas |
 | **Necesita conexión** | Teselas nuevas, buscar lugares nuevos, descargar calles nuevas (Overpass), nombres de un punto (Nominatim), cuenta, sincronización y pagos |

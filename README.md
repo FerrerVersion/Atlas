@@ -48,7 +48,7 @@ Las capturas se pueden regenerar con `node e2e/visual-themes.mjs <carpeta>` (req
 
 ## Stack
 
-React 19 · TypeScript (estricto) · Vite · Tailwind CSS v4 · React Router · Zustand · Lucide React · Leaflet + React-Leaflet · idb-keyval · Vitest + Testing Library · Playwright · oxlint.
+React 19 · TypeScript (estricto) · Vite · Tailwind CSS v4 · Zustand · Lucide React · Leaflet + React-Leaflet · idb-keyval · Vitest + Testing Library · Playwright · oxlint.
 
 ## Requisitos
 

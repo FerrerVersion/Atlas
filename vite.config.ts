@@ -116,11 +116,15 @@ export default defineConfig({
         navigateFallback: `${base}index.html`,
         runtimeCaching: [
           {
-            // Teselas: primero la copia local (se renuevan a los 14 días).
+            // Teselas: primero la red, que pasa por la caché HTTP del navegador y respeta las
+            // cabeceras de cada servidor (OSM pide revalidar: `no-cache` con ETag; Esri, 1 día;
+            // OpenTopoMap, 7). La copia del service worker solo se usa sin conexión o si el
+            // servidor tarda más de 4 s, y se guarda como mucho 14 días.
             urlPattern: /^https:\/\/(tile\.openstreetmap\.org|server\.arcgisonline\.com|[abc]\.tile\.opentopomap\.org)\//,
-            handler: 'CacheFirst',
+            handler: 'NetworkFirst',
             options: {
               cacheName: 'atlas-teselas',
+              networkTimeoutSeconds: 4,
               expiration: { maxEntries: 3000, maxAgeSeconds: 14 * 24 * 3600, purgeOnQuotaError: true },
               cacheableResponse: { statuses: [0, 200] },
             },
@@ -151,7 +155,6 @@ export default defineConfig({
         advancedChunks: {
           groups: [
             { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
-            { name: 'router', test: /node_modules[\\/](react-router|@remix-run|cookie|set-cookie-parser)[\\/]/ },
             { name: 'leaflet', test: /node_modules[\\/](leaflet|react-leaflet|@react-leaflet)[\\/]/ },
             // La nube es opcional: su librería no entra en la carga inicial.
             { name: 'supabase', test: /node_modules[\\/](@supabase|tslib|iceberg-js)[\\/]/ },

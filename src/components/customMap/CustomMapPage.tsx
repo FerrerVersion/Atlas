@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { Link } from '@/app/Link'
 import { ArrowLeft, Crosshair, Download, FileJson, ImagePlus, Route, Spline, Trash2, Upload, Waypoints } from 'lucide-react'
 import { Button, IconButton } from '@/components/ui/Button'
 import { Section, Segmented, Toggle } from '@/components/ui/Controls'

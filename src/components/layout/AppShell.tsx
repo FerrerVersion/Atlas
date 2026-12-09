@@ -39,6 +39,8 @@ export function AppShell() {
 
   return (
     <div className="relative h-full w-full overflow-hidden">
+      {/* Título de la página para lectores de pantalla (la marca visible no está en el móvil). */}
+      <h1 className="sr-only">Atlas · Navegación</h1>
       <main className="absolute inset-0" aria-label="Mapa">
         <MapView theme={theme} />
       </main>
