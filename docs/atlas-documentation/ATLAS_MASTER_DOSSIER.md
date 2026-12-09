@@ -1,12 +1,12 @@
 # Atlas · Dossier maestro
 
-> Referencia central del proyecto Atlas. Estado documentado: **1 de diciembre de 2026**.
-> Fuente de verdad: el código del repositorio (rama `main`, último commit publicado `177e067`, más los cambios locales sin publicar de **Atlas Cloud** y **Atlas Security**).
+> Referencia central del proyecto Atlas. Estado documentado: **1 de diciembre de 2026**, con el estado de publicación revisado el **9 de diciembre de 2026**.
+> Fuente de verdad: el código del repositorio (rama `main`, commit `84d20d7`). **Atlas Cloud** y **Atlas Security** ya están subidos; la nube sigue sin activar en la web.
 >
 > **Cómo leer el estado.** En todo el documento se distingue:
 >
 > - **Publicado:** está en la web pública `ferrerversion.github.io/Atlas`.
-> - **Implementado sin publicar:** el código existe y está probado, pero solo en la copia local; no se ha subido ni está activo para los usuarios.
+> - **Implementado sin publicar:** el código existe, está probado y está en el repositorio, pero **no está activo** para los usuarios: la web publicada no tiene un proyecto de Supabase conectado.
 > - **Parcial**, **planificado** y **no implementado.**
 >
 > Nada de este documento describe funciones que no existan en el código.
@@ -851,7 +851,7 @@ Leyenda: **Implementado** = publicado o listo en código y probado; se indica cu
 | Exportar GPX | Implementado sin publicar | 100 % | La comprobación de Premium se hace en el cliente | — |
 | Vehículos | Parcial | 20 % | Solo la tabla | Interfaz (sin decidir) |
 | Rally Pro, análisis avanzado, mapas avanzados, planificación avanzada | Planificado | 0 % | Solo un nombre en la lista de Premium | Definir |
-| Seguridad (CSP, RLS, MFA, pentest, CI) | Implementado sin publicar | 85 % | CI sin ejecutar en GitHub; controles de producción sin verificar | Ver la lista de comprobación |
+| Seguridad (CSP, RLS, MFA, pentest, CI) | CI publicada; el resto, implementado sin publicar | 90 % | El flujo «Seguridad» ya pasa en GitHub y bloquea la publicación; los controles de producción están sin verificar | Ver la lista de comprobación |
 | Bicicleta, importar .osm, .pbf y GeoJSON | Pendiente | 0 % | — | README, «Próximas mejoras» |
 
 ---
@@ -861,9 +861,8 @@ Leyenda: **Implementado** = publicado o listo en código y probado; se indica cu
 Detalle en [ATLAS_ROADMAP.md](ATLAS_ROADMAP.md).
 
 - **Corto plazo (confirmado):**
-  - publicar Atlas Cloud;
-  - Supabase y Stripe en modo prueba;
-  - ejecutar el flujo «Seguridad» en GitHub;
+  - activar Atlas Cloud (el código ya está subido): proyecto de Supabase y variables en GitHub;
+  - Stripe en modo prueba;
   - CAPTCHA;
   - textos legales;
   - prueba en un coche real.
@@ -876,6 +875,8 @@ Detalle en [ATLAS_ROADMAP.md](ATLAS_ROADMAP.md).
   - motor de rutas u Overpass propio;
   - Web Worker para zonas grandes;
   - las funciones Pro listadas en Premium.
+- **Hecho desde el 1/12:** subido el código de la nube y de seguridad, primera ejecución del flujo «Seguridad» en GitHub (correcta) y actualizaciones de Dependabot fusionadas.
+- **Descartado:** CarPlay.
 
 ---
 

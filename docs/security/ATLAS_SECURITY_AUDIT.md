@@ -14,7 +14,7 @@
 >
 > Que no se hayan encontrado vulnerabilidades críticas no significa que no existan.
 
-Fecha: 1 de diciembre de 2026. Base: rama `main` (commit `177e067`) más los cambios de Atlas Cloud sin publicar.
+Fecha: 1 de diciembre de 2026. Base: rama `main` (commit `177e067`) más los cambios de Atlas Cloud sin publicar. Actualizado el 9 de diciembre de 2026: M-7 verificado en GitHub (`main`, commit `84d20d7`).
 
 ## 1. Inventario
 
@@ -204,7 +204,7 @@ Leyenda:
 | M-4 | ✅ | MFA TOTP opcional en la interfaz y aplicado por RLS | pentest C; e2e MFA |
 | M-5 | ✅ | `UPDATE` solo por columnas | pgTAP 05 (6 pruebas) |
 | M-6 | ✅ | `CHECK` de que la ruta está en la carpeta del dueño | pgTAP 05; pentest A |
-| M-7 | 🔧 | Flujo `security.yml` (secretos, configuración, lint, tipos, unitarias, auditoría, compilación con CSP, linter de migraciones, pgTAP, integración, pentest, e2e) que bloquea `deploy.yml`; Dependabot | Pasos probados en local; **pendiente de la primera ejecución en GitHub** |
+| M-7 | ✅ | Flujo `security.yml` (secretos, configuración, lint, tipos, unitarias, auditoría, compilación con CSP, linter de migraciones, pgTAP, integración, pentest, e2e) que bloquea `deploy.yml`; Dependabot | Ejecutado en GitHub: pasa entero en `main` y en los pull requests de Dependabot, y la publicación espera a que termine |
 | M-8 | 🟡 | `audit.security_events` (sin datos sensibles), 8 reglas de detección, `raise_alerts` cada 10 min, retención | pentest G. **Falta conectar el aviso** (correo o Slack) en producción |
 | M-9 | 🟡 | `cross-spawn` corregido a 7.1.2 (la crítica). Quedan 4 **moderadas** solo de compilación (`glob`, `minimatch` en `vite-plugin-pwa`); su arreglo es pasar a 1.1.0, un cambio incompatible | `npm audit`: 0 altas o críticas. **Excepción documentada; revisar cuando `vite-plugin-pwa` publique un arreglo** |
 | M-10 | ⏳ | Interfaz neutra; bloqueo por cuenta; documentado | `it.fails` en el pentest. Solución: CAPTCHA, y comprobar el comportamiento del proyecto alojado |
@@ -226,8 +226,8 @@ Leyenda:
 | Indicador | Valor |
 |---|---|
 | Hallazgos | **29**: 0 críticos, 3 altos, 11 medios, 8 bajos, 7 informativos |
-| Corregidos y verificados con pruebas | 13: H-1, H-2, H-3, M-2, M-4, M-5, M-6, M-11 (en local), L-2, L-3, L-4, L-8, más M-1 mitigado con pruebas |
-| Corregidos, verificados por revisión | 4: M-7, L-1, L-5, L-6 |
+| Corregidos y verificados con pruebas | 14: H-1, H-2, H-3, M-2, M-4, M-5, M-6, M-7 (en GitHub), M-11 (en local), L-2, L-3, L-4, L-8, más M-1 mitigado con pruebas |
+| Corregidos, verificados por revisión | 3: L-1, L-5, L-6 |
 | Mitigados con riesgo residual | 4: M-1, M-3, M-8, M-9 |
 | Abiertos o aceptados | 2: M-10, L-7 (más M-11 por confirmar en producción) |
 | Pruebas | **735 superadas** (395 unitarias, 116 pgTAP, 104 de integración y pentest, 111 e2e de la app, 9 e2e de la nube) **+ 1 fallo esperado (M-10)**. 0 fallos inesperados en la ejecución final |
@@ -243,7 +243,7 @@ Leyenda:
 
 **Acciones necesarias antes de producción:**
 
-1. Ejecutar el flujo «Seguridad» en GitHub y dejarlo en verde.
+1. ~~Ejecutar el flujo «Seguridad» en GitHub y dejarlo en verde.~~ Hecho: pasa en `main` desde el 4/12/2026.
 2. Configurar Supabase según ATLAS_SECURITY_CHECKLIST.md: hook o CAPTCHA, esquemas expuestos, MFA, SMTP, límites y aviso de alertas.
 3. Repetir el pentest (`npm run test:cloud`, adaptado) contra **staging**.
 4. Probar una restauración de la copia de seguridad.
