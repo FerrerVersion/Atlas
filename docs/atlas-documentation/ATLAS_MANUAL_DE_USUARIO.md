@@ -16,13 +16,12 @@
 7. [Favoritos](#7-favoritos)
 8. [Modo Rally](#8-modo-rally)
 9. [Personalización](#9-personalización)
-10. [Perfil y cuenta](#10-perfil-y-cuenta)
-11. [Atlas Premium](#11-atlas-premium)
-12. [Uso sin Internet](#12-uso-sin-internet)
-13. [Solución de problemas](#13-solución-de-problemas)
-14. [Seguridad y privacidad](#14-seguridad-y-privacidad)
-15. [Preguntas frecuentes](#15-preguntas-frecuentes)
-16. [Soporte y versión](#16-soporte-y-versión)
+10. [Perfil](#10-perfil)
+11. [Uso sin Internet](#11-uso-sin-internet)
+12. [Solución de problemas](#12-solución-de-problemas)
+13. [Seguridad y privacidad](#13-seguridad-y-privacidad)
+14. [Preguntas frecuentes](#14-preguntas-frecuentes)
+15. [Soporte y versión](#15-soporte-y-versión)
 
 ---
 
@@ -455,8 +454,8 @@ Pausar la grabación (REC), mostrar el mapa, **pantalla limpia** (solo curva, ve
 
 *Historial Rally en la pestaña Guardado.*
 
-> **★ Disponibilidad · Exportar GPX**  
-> En un recorrido guardado puede aparecer **Exportar GPX**, para llevar tu trazado a otras apps. Es una función de **Atlas Premium** (capítulo 11) y todavía no está disponible en la versión publicada.
+> **💡 Consejo · Exportar GPX**  
+> En un recorrido guardado, pulsa **Exportar GPX** para llevar tu trazado a otras apps. El archivo se genera en tu dispositivo, sin enviar nada.
 
 > **⚠️ Importante · Respeta las normas**  
 > El Modo Rally es una ayuda de lectura de la carretera, no una invitación a correr. Los informes son descriptivos: no hay récords ni comparaciones. Cumple siempre los límites de velocidad y las normas de tráfico.
@@ -519,11 +518,11 @@ En **Ajustes → Editor de mapas personalizados** puedes cargar una imagen (PNG,
 
 ---
 
-## 10. Perfil y cuenta
+## 10. Perfil
 
-*Tu perfil local y la cuenta opcional*
+*Tu perfil local*
 
-### Perfil local (sin cuenta)
+### Crear tu perfil
 
 1. Pulsa el **avatar** de la esquina superior (o la tarjeta del perfil en Ajustes).
 2. Escribe un nombre o apodo (de 1 a 30 caracteres; no tiene que ser real) y pulsa **Crear perfil**.
@@ -536,102 +535,10 @@ En **Ajustes → Editor de mapas personalizados** puedes cargar una imagen (PNG,
 
 El perfil muestra datos de este dispositivo: favoritos, recorridos guardados y kilómetros. **Se guarda únicamente en tu dispositivo**: no hay correo, contraseña ni servidor.
 
-> **★ Disponibilidad · Cuenta y nube: aún no disponible**  
-> Lo que sigue describe la **cuenta opcional (Atlas Cloud)**, que ya está programada y probada pero **todavía no está activa en la versión publicada**. Si en tu Atlas no aparece «Cuenta y nube» en Ajustes, es por eso: todo lo demás funciona igual.
-
-### Crear una cuenta
-
-1. Ajustes → **Cuenta y nube** → **Crear cuenta**.
-2. Escribe tu correo y una contraseña (mínimo 10 caracteres, con letras y números).
-3. Marca la casilla de consentimiento y pulsa **Crear cuenta**.
-4. Abre el enlace del correo que recibirás para confirmar la cuenta.
-
-| Iniciar sesión. | Crear cuenta (con consentimiento). |
-|---|---|
-| ![Iniciar sesión.](screenshots/profile/26-cuenta-entrar.webp) | ![Crear cuenta (con consentimiento).](screenshots/profile/27-cuenta-crear.webp) |
-
-### Iniciar y cerrar sesión
-
-- **Entrar** con tu correo y contraseña. La sesión se mantiene al volver a abrir Atlas.
-- Tras 5 contraseñas incorrectas seguidas, la cuenta se bloquea unos minutos por seguridad.
-- **Cerrar sesión** no borra nada de tu dispositivo.
-
-### Recuperar el acceso
-
-1. En la pantalla de entrar, pulsa **¿Has olvidado la contraseña?**
-2. Escribe tu correo y pulsa **Enviar enlace**.
-3. Abre el enlace del correo: Atlas te pedirá una contraseña nueva.
-
-### Seguridad de la cuenta
-
-![Opciones de seguridad de la cuenta.](screenshots/profile/31-seguridad-cuenta.webp)
-
-*Opciones de seguridad de la cuenta.*
-
-- **Activar verificación en dos pasos**: escanea el código QR con una app de autenticación y escribe el código de 6 cifras. Desde entonces, al entrar se te pedirá ese código.
-- **Cerrar sesión en todos los dispositivos**: útil si perdiste un móvil.
-- **Cerrar sesión y borrar los datos de este dispositivo**: para ordenadores o móviles compartidos. Borra de este dispositivo tus favoritos, recorridos, perfil, foto e historial; lo que hay en la nube no se toca.
-
-### Perfil en la nube y sincronización
-
-**Subir mi perfil** guarda tu nombre y tu foto en la nube (gratis). La **sincronización** de favoritos, recorridos y ajustes entre dispositivos es parte de Atlas Premium: antes de activarla verás qué hay en tu dispositivo y elegirás qué subir. Nada se borra de tu dispositivo.
-
-| Vista previa antes de subir. | Sincronización al día (con Premium activo). |
-|---|---|
-| ![Vista previa antes de subir.](screenshots/profile/29-sincronizacion-vista-previa.webp) | ![Sincronización al día (con Premium activo).](screenshots/profile/30-cuenta-premium-sincronizada.webp) |
-
-### Eliminar la cuenta
-
-Pulsa **Eliminar cuenta**, escribe tu contraseña (y el código si usas la verificación en dos pasos) y escribe **ELIMINAR**. Se borran para siempre la cuenta y todo lo guardado en la nube, y se cancela Premium si lo tienes. Los datos de tu dispositivo **no** se tocan.
-
 
 ---
 
-## 11. Atlas Premium
-
-*Funciones adicionales con suscripción*
-
-> **★ Disponibilidad · Pendiente de publicar**  
-> **Atlas Premium todavía no está a la venta.** Los pagos están programados y probados en un entorno de pruebas, pero no hay cobros reales ni la opción aparece en la versión publicada. Este capítulo describe cómo funcionará según lo ya construido.
-
-### Gratis frente a Premium
-
-|  | Gratis | Premium |
-|---|---|---|
-| Mapas, búsqueda, rutas, navegación, Modo Rally, informes, favoritos, perfil, estilos, offline | Sí | Sí |
-| Perfil en la nube (nombre y foto) | Sí (con cuenta) | Sí |
-| Copia y sincronización en la nube | — | Sí |
-| Exportar recorridos en GPX | — | Sí |
-| Historial en la nube sin límite | — | Sí |
-| Rally Pro, análisis avanzado, mapas avanzados, planificación avanzada | — | Próximamente |
-
-Nada de lo que ya usas en Atlas pasa a ser de pago.
-
-![Pantalla de Atlas Premium (entorno de pruebas).](screenshots/profile/32-premium-oferta.webp)
-
-*Pantalla de Atlas Premium (entorno de pruebas).*
-
-### Cómo suscribirse (cuando esté disponible)
-
-1. Inicia sesión y confirma tu correo.
-2. En Ajustes → Cuenta y nube → **Atlas Premium**, elige el plan: **3,99 € al mes** o **29,99 € al año**.
-3. Pulsa **Suscribirme**: se abrirá la página de pago segura de Stripe. Atlas no ve los datos de tu tarjeta.
-4. Al volver, Atlas comprueba el pago con el servidor y activa Premium en unos segundos.
-
-### Gestionar y cancelar
-
-- **Gestionar suscripción** abre el portal de Stripe: cambia de plan o de tarjeta, consulta facturas o **cancela**.
-- Si cancelas, Premium sigue activo hasta el final del periodo pagado.
-- Si Premium termina, la sincronización se pausa, pero tus datos de la nube se conservan y puedes verlos, exportarlos o borrarlos.
-- **Restaurar acceso** vuelve a comprobar tu suscripción si pagaste y Premium no se activó.
-
-> **ℹ️ Nota · Precios**  
-> Los precios indicados son los configurados en la app. El importe final lo muestra la página de pago de Stripe antes de confirmar.
-
-
----
-
-## 12. Uso sin Internet
+## 11. Uso sin Internet
 
 *Qué funciona sin conexión*
 
@@ -651,7 +558,7 @@ Atlas guarda en tu dispositivo la aplicación, el mapa que ya has visto y tus da
 
 ### Al recuperar la conexión
 
-Lo que falte se descarga cuando lo necesites (al mover el mapa o calcular una ruta). Si usas la cuenta con sincronización (próximamente), los cambios pendientes se suben solos.
+Lo que falte se descarga cuando lo necesites (al mover el mapa o calcular una ruta).
 
 > **💡 Consejo · Pruébalo sin conexión**  
 > En **Ajustes → Cargar demo offline (Buñol)** se cargan calles y lugares reales de Buñol incluidos en la app: puedes buscar y calcular rutas allí sin Internet (las teselas del fondo sí necesitan conexión la primera vez).
@@ -662,7 +569,7 @@ Lo que falte se descarga cuando lo necesites (al mover el mapa o calcular una ru
 
 ---
 
-## 13. Solución de problemas
+## 12. Solución de problemas
 
 *Qué hacer cuando algo no va*
 
@@ -738,49 +645,13 @@ Lo que falte se descarga cuando lo necesites (al mover el mapa o calcular una ru
 
 **Cuándo pedir ayuda:** Si va lenta incluso con el estilo Clásico.
 
-#### No se sincronizan los datos (próximamente)
-
-**Posible causa:** Sin conexión, sin Premium activo, sincronización desactivada o una navegación en curso (Atlas espera a que termine).
-
-**Solución:**
-
-1. Comprueba el estado en Cuenta y nube → Sincronización.
-2. Pulsa «Sincronizar ahora».
-3. Si dice «Sin Premium activo», pulsa «Restaurar acceso».
-
-**Cuándo pedir ayuda:** Si el estado muestra un error que no desaparece.
-
-#### No puedo acceder a mi cuenta (próximamente)
-
-**Posible causa:** Contraseña olvidada, correo sin confirmar o bloqueo temporal tras varios intentos.
-
-**Solución:**
-
-1. Usa «¿Has olvidado la contraseña?».
-2. Busca el correo de confirmación (también en spam).
-3. Si viste «Demasiados intentos», espera unos minutos.
-
-**Cuándo pedir ayuda:** Si no recibes ningún correo de Atlas.
-
-#### Problemas con Premium (próximamente)
-
-**Posible causa:** El pago aún se está confirmando o no llegó la confirmación de Stripe.
-
-**Solución:**
-
-1. Espera un minuto: Atlas comprueba el pago automáticamente.
-2. Pulsa «Restaurar acceso».
-3. En «Gestionar suscripción», comprueba el estado en Stripe.
-
-**Cuándo pedir ayuda:** Si pagaste y tras restaurar sigue sin activarse.
-
 > **ℹ️ Nota · Contactar con soporte**  
-> Atlas aún no tiene un canal de soporte oficial (correo o formulario). Consulta el capítulo 16.
+> Atlas aún no tiene un canal de soporte oficial (correo o formulario). Consulta el capítulo 15.
 
 
 ---
 
-## 14. Seguridad y privacidad
+## 13. Seguridad y privacidad
 
 *Tus datos y un uso responsable*
 
@@ -798,16 +669,8 @@ Atlas solo usa el GPS cuando tú lo pides y nunca en segundo plano. Tu ubicació
 | Favoritos, búsquedas recientes, perfil y ajustes | En tu dispositivo (almacenamiento del navegador). |
 | Foto de perfil y recorridos | En tu dispositivo (base de datos del navegador). |
 | Mapa y calles vistos | Caché del navegador (caduca sola). |
-| Con cuenta y sincronización (próximamente) | Además, una copia en la nube solo de lo que elijas; puedes descargarla o borrarla. |
 
 Para mostrar el mapa y buscar, tu navegador pide datos a servicios de mapas (OpenStreetMap, Esri, OpenTopoMap): como en cualquier web de mapas, esos servicios reciben la zona consultada. Atlas no envía estadísticas de uso.
-
-### Protección de la cuenta (próximamente)
-
-- Usa una contraseña larga y única para Atlas.
-- Activa la **verificación en dos pasos**.
-- Si pierdes un dispositivo, usa **Cerrar sesión en todos los dispositivos**.
-- En dispositivos compartidos, usa **Cerrar sesión y borrar los datos de este dispositivo**.
 
 ### Buenas prácticas
 
@@ -818,13 +681,13 @@ Para mostrar el mapa y buscar, tu navegador pide datos a servicios de mapas (Ope
 
 ---
 
-## 15. Preguntas frecuentes
+## 14. Preguntas frecuentes
 
 **¿Atlas es gratis?**  
-Sí. Todo lo que hay en la versión publicada es gratuito y no necesita cuenta. Atlas Premium (todavía no disponible) añadirá funciones extra sin recortar las actuales.
+Sí. Todo es gratuito y no necesita cuenta.
 
 **¿Necesito crear una cuenta?**  
-No. La cuenta será opcional y solo servirá para la copia en la nube y Premium.
+No. Atlas no tiene cuentas: tus datos se guardan solo en tu dispositivo.
 
 **¿Atlas envía mi ubicación a algún sitio?**  
 No. La ubicación se usa en tu dispositivo y solo cuando tú la pides.
@@ -848,7 +711,7 @@ No: la voz lee las indicaciones normales de navegación.
 Solo en el Modo Rally con el GPS real, y solo se guardan en el Historial si tú pulsas «Guardar recorrido». La simulación nunca se graba.
 
 **¿Puedo usar Atlas sin conexión?**  
-En parte: la app, el mapa ya visto, tus datos y las rutas por calles ya descargadas. Ver el capítulo 12.
+En parte: la app, el mapa ya visto, tus datos y las rutas por calles ya descargadas. Ver el capítulo 11.
 
 **¿Cómo borro mis datos?**  
 En Ajustes → Datos y almacenamiento puedes eliminar recorridos y favoritos o restablecer los ajustes. También puedes borrar los datos del sitio desde el navegador.
@@ -859,13 +722,13 @@ Sí, con una diferencia: en el Modo Rally tendrás que girar tú el teléfono a 
 
 ---
 
-## 16. Soporte y versión
+## 15. Soporte y versión
 
 *Información de la versión y cómo informar de errores*
 
 ### Versión
 
-Puedes ver la versión exacta en **Ajustes → Acerca de Atlas**: número de versión, identificador de compilación y fecha. Este manual corresponde a la versión **0.0.0** (compilación 177e067, 1 de diciembre de 2026) más las funciones de cuenta y Premium indicadas como «próximamente».
+Puedes ver la versión exacta en **Ajustes → Acerca de Atlas**: número de versión, identificador de compilación y fecha. Este manual corresponde a la versión **0.0.0** de diciembre de 2026.
 
 ![Ajustes → Acerca de Atlas.](screenshots/settings/24e-ajustes-acerca-de-atlas.webp)
 

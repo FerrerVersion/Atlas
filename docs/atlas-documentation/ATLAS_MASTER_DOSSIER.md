@@ -1,13 +1,12 @@
 # Atlas · Dossier maestro
 
-> Referencia central del proyecto Atlas. Estado documentado: **1 de diciembre de 2026**, con el estado de publicación revisado el **9 de diciembre de 2026**.
-> Fuente de verdad: el código del repositorio (rama `main`, commit `84d20d7`). **Atlas Cloud** y **Atlas Security** ya están subidos; la nube sigue sin activar en la web.
+> Referencia central del proyecto Atlas. Estado documentado: **1 de diciembre de 2026**, con el estado de publicación revisado el **11 de diciembre de 2026**.
+> Fuente de verdad: el código del repositorio (rama `main`). Atlas no tiene cuentas ni servidor propio: **Atlas Cloud** (cuenta, sincronización y Premium) se retiró el 11/12/2026 antes de activarse.
 >
 > **Cómo leer el estado.** En todo el documento se distingue:
 >
 > - **Publicado:** está en la web pública `ferrerversion.github.io/Atlas`.
-> - **Implementado sin publicar:** el código existe, está probado y está en el repositorio, pero **no está activo** para los usuarios: la web publicada no tiene un proyecto de Supabase conectado.
-> - **Parcial**, **planificado** y **no implementado.**
+> - **Planificado**, **no implementado** y **descartado.**
 >
 > Nada de este documento describe funciones que no existan en el código.
 
@@ -17,17 +16,14 @@ Documentos complementarios (misma carpeta):
 |---|---|
 | [ATLAS_FEATURES_CATALOG.md](ATLAS_FEATURES_CATALOG.md) | Catálogo de funciones: dónde está cada una, opciones, dependencias, estado |
 | [ATLAS_TECHNICAL_ARCHITECTURE.md](ATLAS_TECHNICAL_ARCHITECTURE.md) | Arquitectura técnica en detalle, con diagramas |
-| [ATLAS_SECURITY_OVERVIEW.md](ATLAS_SECURITY_OVERVIEW.md) | Resumen de seguridad y privacidad (enlaza la auditoría completa) |
 | [ATLAS_ROADMAP.md](ATLAS_ROADMAP.md) | Hoja de ruta: confirmado frente a ideas |
-| [ATLAS_MANUAL_DE_USUARIO.md](ATLAS_MANUAL_DE_USUARIO.md) · [PDF](ATLAS_MANUAL_DE_USUARIO.pdf) | Manual para usuarios finales (PDF A4 de 41 páginas, 16 capítulos) |
-| [screenshots/](screenshots/) | 48 capturas reales de Atlas (ver §17) |
+| [ATLAS_MANUAL_DE_USUARIO.md](ATLAS_MANUAL_DE_USUARIO.md) · [PDF](ATLAS_MANUAL_DE_USUARIO.pdf) | Manual para usuarios finales (PDF A4 de 35 páginas, 15 capítulos) |
+| [screenshots/](screenshots/) | 41 capturas reales de Atlas (ver §15) |
 
 Otra documentación del repositorio:
 
 - [README](../../README.md)
 - [Documentación técnica previa (PDF)](../Atlas-Navegacion.pdf)
-- [Atlas Cloud](../cloud/ATLAS_CLOUD_ARCHITECTURE.md)
-- [Auditoría de seguridad](../security/ATLAS_SECURITY_AUDIT.md)
 
 ---
 
@@ -39,17 +35,15 @@ Otra documentación del repositorio:
 4. Sistema de mapas
 5. Sistema de navegación
 6. Modo Rally
-7. Cuenta y perfil
-8. Base de datos y backend
-9. Premium y monetización
-10. Arquitectura técnica
-11. Seguridad y privacidad
-12. Funcionamiento offline y PWA
-13. Instalación y desarrollo
-14. Estado actual del proyecto
-15. Roadmap
-16. Glosario
-17. Anexo: capturas y verificación
+7. Perfil
+8. Arquitectura técnica
+9. Seguridad y privacidad
+10. Funcionamiento offline y PWA
+11. Instalación y desarrollo
+12. Estado actual del proyecto
+13. Roadmap
+14. Glosario
+15. Anexo: capturas y verificación
 
 ---
 
@@ -76,14 +70,14 @@ Atlas («Atlas · Navegación») es una **aplicación web progresiva (PWA) de na
 1. Navegación útil en coche y a pie con datos abiertos (OpenStreetMap).
 2. Privacidad por diseño: local-first, GPS solo a petición, sin telemetría.
 3. Una experiencia visual distintiva y cuidada en escritorio y móvil.
-4. Fiabilidad comprobable: 735 pruebas automatizadas entre unitarias, de integración, de base de datos y de extremo a extremo (§13).
+4. Fiabilidad comprobable: 465 pruebas automatizadas entre unitarias, de integración y de extremo a extremo (§11).
 
 ### Filosofía del producto
 
 - **Datos reales o nada.** Si no hay datos de carreteras, Atlas no inventa una ruta: explica el motivo.
-- **Local-first.** El dispositivo es la fuente de la verdad. La nube (Atlas Cloud, sin publicar) es una copia opcional.
+- **Local-first.** Todo se guarda en el dispositivo; no hay cuentas ni servidor propio.
 - **Descriptivo, no competitivo.** Los informes de recorrido no tienen clasificaciones, récords ni comparaciones, ni muestran límites de velocidad: Atlas no dispone de datos fiables de límites.
-- **Nada interrumpe la conducción.** No hay ventanas emergentes de cuenta ni sincronización durante la navegación, y la simulación se bloquea cuando se detecta que el usuario conduce.
+- **Nada interrumpe la conducción.** No hay ventanas emergentes durante la navegación, y la simulación se bloquea cuando se detecta que el usuario conduce.
 
 ### Público objetivo
 
@@ -205,12 +199,7 @@ El detalle de cada función (ubicación en la interfaz, opciones, dependencias, 
 | 16 | Editor de mapas personalizados (`/custom`) | Ajustes → Editor de mapas | Publicado |
 | 17 | Demo offline (extracto real de Buñol) | Ajustes → Cargar demo offline | Publicado |
 | 18 | PWA instalable con caché de la app y las teselas | Navegador | Publicado |
-| 19 | Cuenta opcional (registro, confirmación, inicio y cierre de sesión, recuperación, MFA, eliminación) | Ajustes → Cuenta y nube | **Implementado sin publicar** |
-| 20 | Sincronización local-first con migración | Cuenta y nube | **Implementado sin publicar** |
-| 21 | Atlas Premium (Stripe Checkout, portal, restaurar) | Cuenta y nube | **Implementado sin publicar** (probado solo con Stripe simulado) |
-| 22 | Exportar recorrido en GPX (Premium) | Informe de un recorrido guardado | **Implementado sin publicar** |
-| 23 | Vehículos | Solo la tabla en la base de datos | **Parcial**: sin interfaz |
-| 24 | Funciones Pro (Rally Pro, análisis avanzado, mapas avanzados, planificación avanzada) | Listadas en Premium como «próximamente» | **Planificado**: sin código |
+| 19 | Exportar recorrido en GPX | Informe de un recorrido guardado | Publicado |
 
 ---
 
@@ -468,218 +457,40 @@ Captura: `screenshots/rally/13-rally-horizontal.webp`.
 - No hay notas de rasante ni de firme (no hay elevación).
 - La voz lee las indicaciones normales, no las notas Rally.
 - La resolución del GPS (~1 lectura por segundo) limita la precisión de la máxima y del perfil.
-- **Rally Pro** aparece en Premium como «próximamente» y **no tiene código**.
 
 ---
 
-## 7. Cuenta y perfil
+## 7. Perfil
 
 | Elemento | Estado | Detalle |
 |---|---|---|
 | **Perfil local** | Publicado | Se abre con el avatar. Nombre o apodo (1–30 caracteres; no tiene que ser real) y foto opcional: se recorta en un círculo y se reduce a 256 × 256 en el navegador (WebP o JPEG, ~120 KB), y se guarda en IndexedDB. Sin correo ni contraseña. El nombre va con las preferencias (`localStorage`). Muestra estadísticas locales: favoritos, recorridos y km guardados |
 | **Preferencias** | Publicado | Pestaña Ajustes (§3, catálogo) |
-| **Datos locales** | Publicado | Todo en el dispositivo (§12) |
-| **Registro con correo y contraseña** | Implementado sin publicar | Casilla de consentimiento obligatoria; contraseña de 10 caracteres o más con letras y números; **confirmación por correo** |
-| **Inicio y cierre de sesión** | Implementado sin publicar | Sesión restaurada al abrir la PWA. Bloqueo progresivo tras 5 contraseñas incorrectas. Cerrar sesión no borra nada del dispositivo |
-| **Recuperar la contraseña** | Implementado sin publicar | Enlace por correo que vuelve a Atlas para elegir otra |
-| **Verificación en dos pasos (TOTP)** | Implementado sin publicar | Opcional; con ella activada, la base de datos exige el código para ver o tocar los datos |
-| **Cerrar sesión en todos los dispositivos** | Implementado sin publicar | Revoca todas las sesiones |
-| **Cerrar sesión y borrar los datos de este dispositivo** | Implementado sin publicar | Para dispositivos compartidos |
-| **Perfil en la nube** | Implementado sin publicar | Sube el nombre y la foto (también sin Premium) |
-| **Eliminación de la cuenta** | Implementado sin publicar | Pide la contraseña (y el código, si hay MFA) y escribir «ELIMINAR». La hace el servidor: cancela Stripe, borra los archivos y la cuenta. **No toca los datos del dispositivo** |
-| **Datos en la nube** | Implementado sin publicar | Solo lo que el usuario sincroniza (§8) |
+| **Datos locales** | Publicado | Todo en el dispositivo (§10) |
 
-> En la versión publicada **no existe ninguna cuenta**. La sección «Cuenta y nube» solo aparece si la compilación se hace con las variables de Supabase.
+> Atlas **no tiene cuentas**: no pide correo ni contraseña.
 
 ---
 
-## 8. Base de datos y backend
-
-> **Estado: implementado y probado contra la pila LOCAL de Supabase (Docker); sin desplegar.** Hasta que se cree el proyecto de Supabase y se configure, Atlas no tiene backend en producción.
-
-### Arquitectura
-
-```mermaid
-flowchart LR
-  subgraph Dispositivo
-    UI[App React] --> L[(IndexedDB y localStorage)]
-    UI --> SE[Motor de sincronización<br/>cola + versiones]
-  end
-  SE -->|JWT| PR[PostgREST]
-  UI -->|JWT| AU[Supabase Auth]
-  UI -->|JWT| ST[Storage<br/>tracks · avatars]
-  UI -->|JWT| EF[Edge Functions]
-  PR --> PG[(PostgreSQL<br/>RLS)]
-  EF -->|service_role| PG
-  EF -->|clave secreta| SP[Stripe]
-  SP -->|webhook firmado| EF
-```
-
-### Servicios
-
-| Servicio | Uso |
-|---|---|
-| Supabase Auth (GoTrue) | Cuentas, MFA TOTP, *hook* de bloqueo por cuenta |
-| PostgREST | Acceso a las tablas con RLS |
-| PostgreSQL 17 | Datos y reglas |
-| Supabase Storage | Archivos privados |
-| Edge Functions (Deno) | Pagos y operaciones sensibles |
-| `pg_cron` | Purgas y alertas |
-
-### Tablas y relaciones
-
-Esquema `public` (datos del usuario, con RLS). Todas las tablas tienen `user_id` con FK a `auth.users` y `on delete cascade`.
-
-| Tabla | Contenido clave |
-|---|---|
-| `profiles` | nombre, `avatar_path`, id del perfil local, consentimientos |
-| `user_settings` | ajustes sincronizados (JSON ≤ 16 KB) |
-| `favorites` | `client_id` (id local), nombre, lat/lng, dirección, `deleted_at` (lápida) |
-| `vehicles` | nombre, tipo (solo el esquema) |
-| `rally_sessions` | resumen del recorrido, `track_path` (archivo), `vehicle_id` |
-| `rally_speed_buckets` | perfil de velocidades (FK compuesta a la sesión) |
-| `sync_metadata` | marcas por dispositivo |
-
-| Esquema privado | Contenido |
-|---|---|
-| `billing` | `billing_customers`, `subscriptions`, `billing_webhook_events`, `request_log` |
-| `audit` | `security_events`, `alerts_raised`, `auth_failures` |
-| `private` | Funciones internas |
-
-```mermaid
-erDiagram
-  AUTH_USERS ||--o| PROFILES : tiene
-  AUTH_USERS ||--o| USER_SETTINGS : tiene
-  AUTH_USERS ||--o{ FAVORITES : guarda
-  AUTH_USERS ||--o{ VEHICLES : registra
-  AUTH_USERS ||--o{ RALLY_SESSIONS : graba
-  RALLY_SESSIONS ||--o{ RALLY_SPEED_BUCKETS : "perfil"
-  VEHICLES |o--o{ RALLY_SESSIONS : "usado en"
-  AUTH_USERS ||--o{ SUBSCRIPTIONS : "billing"
-```
-
-### Esquema de datos y reglas
-
-- **Identificadores y versiones.** UUID; `version` gestionada por trigger (concurrencia optimista); `user_id` inmutable.
-- **Restricciones.** `CHECK` de rangos y formatos; cuotas por usuario (5.000 favoritos, 10.000 recorridos).
-- **Borrado lógico.** Lápidas `deleted_at`, purgadas a los 30 días por `pg_cron`.
-- **Migraciones.** 8 archivos en `supabase/migrations/`. Detalle: [docs/cloud/ATLAS_DATABASE_SCHEMA.md](../cloud/ATLAS_DATABASE_SCHEMA.md).
-
-### Autenticación
-
-- Correo y contraseña con confirmación.
-- JWT de 1 h con rotación de refresh tokens.
-- MFA TOTP.
-- Exige la contraseña actual para cambiarla.
-- Bloqueo progresivo por cuenta.
-
-### Storage
-
-| Bucket | Visibilidad | Nombre | Tamaño máximo | Cuota |
-|---|---|---|---|---|
-| `tracks` | privado | `<uid>/<uuid>.json\|gpx` | 10 MB | 10.050 archivos |
-| `avatars` | privado | `<uid>/avatar-<id>.webp\|jpg\|png` | 512 KB | 3 archivos |
-
-### Edge Functions
-
-| Función | Qué hace |
-|---|---|
-| `create-checkout-session` | Inicia la compra en Stripe (el precio lo pone el servidor) |
-| `stripe-webhook` | Única vía para conceder o retirar Premium: firma, idempotencia, lectura fresca |
-| `create-customer-portal` | Portal de Stripe |
-| `get-entitlements` | Permisos calculados en el servidor |
-| `sync-subscription` | «Restaurar acceso» y reconciliación programada |
-| `delete-account` | Exige una autenticación reciente y MFA |
-
-### Sincronización
-
-- **Funcionamiento.** Cola local en IndexedDB; subida con versión; bajada desde un cursor; lápidas; conflictos resueltos por «gana el cambio más reciente».
-- **Cuándo no actúa.** Nunca durante la navegación ni por cada lectura del GPS.
-- **Detalle:** [docs/cloud/ATLAS_SYNC.md](../cloud/ATLAS_SYNC.md).
-
-### Seguridad
-
-Ver §11.
-
-### Copias de seguridad
-
-- Supabase hace copias diarias; la restauración a un instante concreto (PITR) es un complemento de pago.
-- **No se ha probado ninguna restauración**: no hay proyecto en producción.
-- Procedimiento: [docs/security/ATLAS_INCIDENT_RESPONSE.md](../security/ATLAS_INCIDENT_RESPONSE.md).
-
-### Dependencias externas
-
-| Dependencia | Para qué |
-|---|---|
-| Supabase | Proyecto por crear |
-| Stripe | Cuenta por crear; modo prueba primero |
-| Proveedor SMTP | Correos de Auth |
-| CAPTCHA (Turnstile o hCaptcha) | Recomendado; requiere cuenta |
-
----
-
-## 9. Premium y monetización
-
-> **Estado real: implementado en código y probado con un Stripe simulado (`stripe-mock` y un servidor de pruebas con estado). No hay cuenta de Stripe ni cobros reales. No disponible para los usuarios.**
-
-| Plan | Funciones |
-|---|---|
-| **Gratis** (sin cuenta) | Todo lo publicado: mapas, búsqueda, rutas, navegación, Modo Rally, informes, Historial Rally, favoritos, perfil local, estilos, editor de mapas, offline. **Nada de lo actual se recorta** |
-| **Cuenta gratuita** | Lo anterior, más el perfil en la nube (nombre y foto) y la exportación RGPD de los datos de la nube |
-| **Premium** | Sincronización en la nube (favoritos, recorridos con trazado, ajustes, perfil), **exportar GPX**, historial en la nube sin límite. Rally Pro, análisis avanzado, mapas avanzados y planificación avanzada aparecen como **próximamente** (no implementados) |
-
-### Precios
-
-- **Precios mostrados:** 3,99 €/mes y 29,99 €/año (−37 %). Se configuran con `VITE_PREMIUM_PRICE_*`.
-- **Precio real:** lo fijan los Price IDs del servidor.
-
-### Pagos
-
-- **Checkout y portal.** Stripe Checkout para pagar y el portal de Stripe para gestionar (cambiar de plan o de tarjeta, facturas, cancelar). Atlas no ve datos de tarjeta.
-
-### Permisos
-
-- **Quién los decide.** Los calcula el servidor a partir del estado de la suscripción.
-- **Qué da acceso:** `active` y `trialing`, y `past_due` durante 3 días de gracia.
-- **Volver del pago no concede nada:** solo el webhook firmado o la reconciliación.
-
-### Cancelaciones
-
-- **Al final del periodo:** Premium sigue hasta esa fecha.
-- **Inmediata o por impago:** sin acceso.
-- **Si Premium termina:** la sincronización se pausa y los datos de la nube se conservan (se pueden ver, exportar y borrar).
-
-### Pendiente para cobrar
-
-- Cuenta de Stripe, productos y precios, webhook y secretos.
-- Textos legales: privacidad, condiciones de venta, desistimiento.
-- Prueba completa en modo test.
-
-Guía: [docs/cloud/ATLAS_DEPLOYMENT.md](../cloud/ATLAS_DEPLOYMENT.md).
-
----
-
-## 10. Arquitectura técnica
+## 8. Arquitectura técnica
 
 Resumen; el detalle está en [ATLAS_TECHNICAL_ARCHITECTURE.md](ATLAS_TECHNICAL_ARCHITECTURE.md).
 
 | Capa | Tecnología |
 |---|---|
-| Lenguaje | TypeScript 7 (estricto), SQL (PostgreSQL 17), TypeScript en Deno (Edge Functions) |
+| Lenguaje | TypeScript 7 (estricto) |
 | Interfaz | React 19, Tailwind CSS 4, Lucide React; rutas con un enrutador propio (`src/app/navigation.ts`) |
 | Mapas | Leaflet 1.9, React-Leaflet |
-| Estado | Zustand 5 (`useAppStore` persistente, `useNavStore` en memoria, `useRallyStore`, `useCloudStore`) |
-| Almacenamiento | localStorage (preferencias), IndexedDB con idb-keyval (caché, recorridos, foto, mapas propios, cola de sincronización) |
+| Estado | Zustand 5 (`useAppStore` persistente, `useNavStore` en memoria, `useRallyStore`) |
+| Almacenamiento | localStorage (preferencias), IndexedDB con idb-keyval (caché, recorridos, foto, mapas propios) |
 | Compilación | Vite 8, vite-plugin-pwa (Workbox) |
-| Nube (sin publicar) | @supabase/supabase-js 2.119 (carga diferida), Supabase CLI 3.4, Stripe SDK 23.1 (solo en el servidor) |
-| Pruebas | Vitest, Testing Library, Playwright, pgTAP |
+| Pruebas | Vitest, Testing Library, Playwright |
 | Calidad | oxlint, `tsc -b`, `npm audit`, escáner de secretos, GitHub Actions |
 
 **Tamaño del código:**
 
 - 19.175 líneas de TypeScript de la app, sin contar las pruebas;
-- 7.916 líneas de pruebas en TypeScript;
-- 8 migraciones SQL, 6 Edge Functions.
+- 7.916 líneas de pruebas en TypeScript (antes de retirar la nube).
 
 ### Estructura de carpetas
 
@@ -687,20 +498,19 @@ Resumen; el detalle está en [ATLAS_TECHNICAL_ARCHITECTURE.md](ATLAS_TECHNICAL_A
 src/
 ├── app/          App, router (/ y /custom), providers (tema y acento)
 ├── components/   Interfaz: layout, map, search, navigation, explore, rally, saved,
-│                 favorites, profile, settings, themes, customMap, cloud, ui
+│                 favorites, profile, settings, themes, customMap, ui
 ├── features/     Lógica sin interfaz: routing (A*), navigation (progreso, cámara,
 │                 rumbo, pacenotes, telemetría, movimiento), osm, geocoding, search,
-│                 poi, map, themes, favorites, profile, rally, customMap, cloud
+│                 poi, map, themes, favorites, profile, rally, customMap
 ├── hooks/        Orquestadores sin interfaz (GPS, rutas, POIs, calles, navegación, Rally)
-├── store/        Zustand: useAppStore, useNavStore, useRallyStore, useCloudStore
+├── store/        Zustand: useAppStore, useNavStore, useRallyStore
 ├── data/         Extracto OSM real de Buñol
 ├── styles/       globals.css, map.css, report.css
 ├── utils/        Geometría, distancias, HTTP limitado, almacenamiento
-└── tests/        Vitest (unitarias, integración, nube, seguridad)
-supabase/         Configuración, migraciones, Edge Functions, pruebas pgTAP
-e2e/              Playwright (app, nube, seguridad)
+└── tests/        Vitest (unitarias, integración, seguridad)
+e2e/              Playwright (app y seguridad)
 scripts/          Datos OSM, PDF, seguridad (secretos y configuración), capturas del manual
-docs/             Documentación (cloud, security, atlas-documentation)
+docs/             Documentación (atlas-documentation)
 ```
 
 ### Flujo de datos
@@ -713,63 +523,42 @@ flowchart TB
   UI[Paneles] --> AS[useAppStore<br/>preferencias, favoritos, perfil]
   AS -->|solo al cambiar| LS[(localStorage)]
   RC[useRouteComputation] --> OV[Overpass] --> G[Grafo A*] --> AS
-  AS -. cambios .-> SY[Sincronización<br/>si la activa el usuario] -.-> SB[(Supabase)]
 ```
 
 ---
 
-## 11. Seguridad y privacidad
+## 9. Seguridad y privacidad
 
-Resumen; el detalle está en [ATLAS_SECURITY_OVERVIEW.md](ATLAS_SECURITY_OVERVIEW.md) y en [docs/security/](../security/).
-
-- **Sin cuenta (publicado).**
-  - Sin backend propio.
+- **Sin cuentas ni servidor propio.**
   - La ubicación se usa solo a petición y nunca se envía.
   - Los datos quedan en el dispositivo, sin cifrar: dependen de la seguridad del dispositivo.
   - Las peticiones a servicios de mapas (OSM, Esri) revelan la zona vista a esos proveedores.
-- **Autenticación y autorización (sin publicar).**
-  - Supabase Auth con confirmación, MFA y bloqueo por cuenta.
-  - RLS en todas las tablas.
-  - `GRANT` mínimos por columna.
-  - Esquemas `billing` y `audit` inaccesibles para los usuarios.
-  - Storage privado por usuario.
-- **Pagos.** Premium solo por el webhook firmado; claves de Stripe solo en el servidor.
 - **Frontend.** CSP estricta (`script-src 'self'`), protección contra la incrustación en otras webs, sin HTML dinámico y datos externos validados.
-- **Secretos.** Ninguno en el repositorio ni en el historial (escáner validado); `.env` ignorados.
-- **Auditorías realizadas.** Auditoría y pentest **automatizados hechos por un asistente de IA**:
-  - 29 hallazgos;
-  - 0 críticos;
-  - los 3 altos corregidos y verificados con pruebas;
-  - 735 pruebas superadas.
-- **Pendientes:**
-  - **auditoría humana independiente**;
-  - pruebas contra producción;
-  - CAPTCHA;
-  - enumeración de cuentas en el registro de Supabase (M-10, abierto).
-- **Advertencia.** No se afirma que Atlas sea seguro ni esté libre de vulnerabilidades. Ver los riesgos residuales en [docs/security/ATLAS_SECURITY_AUDIT.md §6](../security/ATLAS_SECURITY_AUDIT.md).
+- **Secretos.** Ninguno en el repositorio ni en el historial (escáner en cada ejecución de CI); `.env` ignorados.
+- **CI.** El flujo «Seguridad» (secretos, configuración, lint, tipos, pruebas, auditoría de dependencias, CSP y e2e) bloquea la publicación si falla.
+- **Advertencia.** No se afirma que Atlas sea seguro ni esté libre de vulnerabilidades: no ha pasado una auditoría humana independiente.
 
 ---
 
-## 12. Funcionamiento offline y PWA
+## 10. Funcionamiento offline y PWA
 
 | Aspecto | Comportamiento |
 |---|---|
 | **Instalación** | PWA con manifiesto (`display: standalone`, nombre «Atlas · Navegación», iconos de 192 y 512 px, *maskable*). Se instala desde el menú del navegador («Instalar aplicación» o «Añadir a pantalla de inicio»). Actualización automática (`autoUpdate`) |
-| **Service worker** | Workbox: precarga el código de la app (JS, CSS, HTML, SVG, fuentes latinas). **Teselas**: primero la red, respetando las cabeceras de caché de cada servidor; la copia local (14 días, máx. 3.000) se usa sin conexión o si la red tarda más de 4 s. La demo offline y la librería de la nube solo se guardan en quien las usa. **Nunca** guarda respuestas de Supabase ni de Stripe |
-| **Almacenamiento local** | `localStorage` → `atlas-nav:prefs` (preferencias, favoritos, perfil, historial de búsqueda), `atlas-cloud:*` (sesión y preferencias de la nube). **IndexedDB** → `atlas-nav/kv` (caché de Overpass y mapas propios), `atlas-rally/trips` (recorridos), `atlas-profile/kv` (foto), `atlas-sync/state` (cola de sincronización) |
+| **Service worker** | Workbox: precarga el código de la app (JS, CSS, HTML, SVG, fuentes latinas). **Teselas**: primero la red, respetando las cabeceras de caché de cada servidor; la copia local (14 días, máx. 3.000) se usa sin conexión o si la red tarda más de 4 s. La demo offline solo se guarda en quien la usa |
+| **Almacenamiento local** | `localStorage` → `atlas-nav:prefs` (preferencias, favoritos, perfil, historial de búsqueda). **IndexedDB** → `atlas-nav/kv` (caché de Overpass y mapas propios), `atlas-rally/trips` (recorridos), `atlas-profile/kv` (foto) |
 | **Sin conexión funciona** | Abrir la app; el mapa y las teselas ya visitados; la búsqueda entre lugares ya cargados, favoritos e historial; **rutas por calles ya descargadas** (y por la demo offline de Buñol); favoritos; Historial Rally e informes; perfil; ajustes; editor de mapas |
-| **Necesita conexión** | Teselas nuevas, buscar lugares nuevos, descargar calles nuevas (Overpass), nombres de un punto (Nominatim), cuenta, sincronización y pagos |
-| **Recuperación de la conexión** | Las consultas se reintentan al usarlas. La sincronización (si está activa) sube lo pendiente al volver la red |
+| **Necesita conexión** | Teselas nuevas, buscar lugares nuevos, descargar calles nuevas (Overpass), nombres de un punto (Nominatim) |
+| **Recuperación de la conexión** | Las consultas se reintentan al usarlas |
 | **Limitaciones** | La primera visita necesita conexión. Sin IndexedDB (algún modo privado) el historial dura solo la sesión. La navegación GPS funciona sin red solo si las calles de la ruta ya estaban cargadas |
 
 ---
 
-## 13. Instalación y desarrollo
+## 11. Instalación y desarrollo
 
 ### Requisitos
 
 - **Node.js ≥ 20** (probado con Node 24) y npm.
-- **Opcional, para la nube:** Docker y la Supabase CLI. La CLI va como dependencia de desarrollo y se usa con `npx supabase`.
 
 ### Instalación y ejecución
 
@@ -785,41 +574,33 @@ npm run preview        # sirve dist/
 
 ### Variables de entorno
 
-Ver [.env.example](../../.env.example). Todas son **públicas**:
+Todas son opcionales y **públicas**:
 
 | Variable | Para qué |
 |---|---|
-| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | Activan la nube. Sin ellas, Atlas funciona como hasta ahora y «Cuenta y nube» no aparece |
-| `VITE_PREMIUM_PRICE_MONTHLY`, `VITE_PREMIUM_PRICE_YEARLY` | Precios mostrados |
 | `VITE_PHOTON_URL`, `VITE_NOMINATIM_URL`, `VITE_OVERPASS_URLS` | Servidores de mapas alternativos |
-
-Los secretos del servidor van en los secretos de las Edge Functions; ver [supabase/functions/.env.example](../../supabase/functions/.env.example).
 
 ### Pruebas
 
-Resultados de la última ejecución completa, el 1/12/2026:
+Resultados de la última ejecución completa, el 11/12/2026:
 
 | Comando | Qué prueba | Resultado |
 |---|---|---|
-| `npm test` | Unitarias e integración (jsdom) | 395 ✓ |
+| `npm test` | Unitarias e integración (jsdom) | 354 ✓ |
 | `npm run test:e2e` | e2e de la app: escritorio y móvil, con CSP | 111 ✓ (1 omitida a propósito) |
-| `npm run test:db` | pgTAP: esquema, RLS, Storage, endurecimiento (necesita `npx supabase start`) | 116 ✓ |
-| `npm run test:cloud` | Sincronización, pagos y pentest (necesita la pila local y `npm run stripe:mock`) | 104 ✓ + 1 fallo esperado (M-10) |
-| `npm run test:e2e:cloud` | e2e de la cuenta, MFA, migración y Premium | 9 ✓ |
 | `npm run lint` · `npm run typecheck` | oxlint · TypeScript | sin errores |
 | `npm run bench` | Rendimiento del motor (no forma parte de `npm test`) | — |
 
 ### Despliegue
 
-- **Web.** GitHub Pages con `.github/workflows/deploy.yml`, que ahora depende del flujo de seguridad. Este flujo está escrito pero **aún no se ha ejecutado en GitHub**.
-- **Nube.** [docs/cloud/ATLAS_DEPLOYMENT.md](../cloud/ATLAS_DEPLOYMENT.md) y [la lista previa a cada lanzamiento](../security/ATLAS_SECURITY_CHECKLIST.md).
+- **Web.** GitHub Pages con `.github/workflows/deploy.yml`, que solo publica si pasa el flujo «Seguridad».
 
 ### Mantenimiento
 
 - **Datos de demo:** `npm run data:demo` regenera el extracto de Buñol.
 - **PDF técnico previo:** `npm run docs:pdf`.
 - **Manual** (desde la carpeta del proyecto):
-  - `node scripts/docs/capture-manual.mjs` toma las capturas. Necesita `npx vite --port 5173` y `npx supabase start`.
+  - `node scripts/docs/capture-manual.mjs` toma las capturas. Necesita `npx vite --port 5173`.
   - `python3 scripts/docs/compress_screenshots.py` las comprime a WebP.
   - `python3 scripts/docs/build_manual_pdf.py` genera el PDF y el Markdown a partir de `scripts/docs/manual_content.py`.
 - **Comprobaciones de seguridad:** `node scripts/security/scan-secrets.mjs --history` y `node scripts/security/check-config.mjs`.
@@ -827,9 +608,9 @@ Resultados de la última ejecución completa, el 1/12/2026:
 
 ---
 
-## 14. Estado actual del proyecto
+## 12. Estado actual del proyecto
 
-Leyenda: **Implementado** = publicado o listo en código y probado; se indica cuándo está «sin publicar».
+Leyenda: **Implementado** = publicado y probado.
 
 | Funcionalidad | Estado | Finalización | Problemas conocidos | Próximas tareas |
 |---|---|---|---|---|
@@ -842,29 +623,20 @@ Leyenda: **Implementado** = publicado o listo en código y probado; se indica cu
 | Modo Rally | Implementado | 90 % | Sin rasante ni firme; la voz no lee las notas | Prueba real; Rally Pro (planificado) |
 | Informes e Historial Rally | Implementado | 100 % | Resolución limitada a 1 Hz | — |
 | Favoritos | Implementado | 100 % | — | — |
-| Perfil local y ajustes | Implementado | 100 % | El texto de «Acerca de» dice «sin cuentas ni servidor propio», desfasado si se activa la nube | Actualizar el texto |
+| Perfil local y ajustes | Implementado | 100 % | — | — |
 | Editor de mapas personalizados | Implementado | 85 % | Proyección plana; tramos rectos; la imagen no se superpone al mapa real | Superposición sobre el mapa real (README) |
 | PWA y offline | Implementado | 100 % | La primera visita necesita red | — |
-| Cuenta (Auth, MFA, recuperación, eliminación) | Implementado sin publicar | 90 % | Supabase revela si un correo existe en el registro (M-10); sin CAPTCHA | Crear el proyecto de Supabase; CAPTCHA |
-| Sincronización y migración | Implementado sin publicar | 90 % | «Perfil en la nube» no se refresca tras sincronizar; dispositivos más de 30 días sin conectar pueden conservar elementos borrados | Desplegar; refresco del estado |
-| Premium y Stripe | Implementado sin publicar | 80 % | Sin cuenta de Stripe ni textos legales | Configurar Stripe en modo prueba |
-| Exportar GPX | Implementado sin publicar | 100 % | La comprobación de Premium se hace en el cliente | — |
-| Vehículos | Parcial | 20 % | Solo la tabla | Interfaz (sin decidir) |
-| Rally Pro, análisis avanzado, mapas avanzados, planificación avanzada | Planificado | 0 % | Solo un nombre en la lista de Premium | Definir |
-| Seguridad (CSP, RLS, MFA, pentest, CI) | CI publicada; el resto, implementado sin publicar | 90 % | El flujo «Seguridad» ya pasa en GitHub y bloquea la publicación; los controles de producción están sin verificar | Ver la lista de comprobación |
+| Exportar GPX | Implementado | 100 % | — | — |
+| Seguridad (CSP, secretos, CI) | Implementado | 100 % | Sin auditoría humana independiente | — |
 | Bicicleta, importar .osm, .pbf y GeoJSON | Pendiente | 0 % | — | README, «Próximas mejoras» |
 
 ---
 
-## 15. Roadmap
+## 13. Roadmap
 
 Detalle en [ATLAS_ROADMAP.md](ATLAS_ROADMAP.md).
 
-- **Corto plazo (confirmado):**
-  - activar Atlas Cloud (el código ya está subido): proyecto de Supabase y variables en GitHub;
-  - Stripe en modo prueba;
-  - CAPTCHA;
-  - textos legales;
+- **Corto plazo (recomendado):**
   - prueba en un coche real.
 - **Medio plazo (confirmado en el README):**
   - restricciones de giro y perfil de bicicleta;
@@ -873,30 +645,24 @@ Detalle en [ATLAS_ROADMAP.md](ATLAS_ROADMAP.md).
 - **Largo plazo (ideas):**
   - teselas vectoriales (MapLibre);
   - motor de rutas u Overpass propio;
-  - Web Worker para zonas grandes;
-  - las funciones Pro listadas en Premium.
-- **Hecho desde el 1/12:** subido el código de la nube y de seguridad, primera ejecución del flujo «Seguridad» en GitHub (correcta) y actualizaciones de Dependabot fusionadas.
-- **Descartado:** CarPlay.
+  - Web Worker para zonas grandes.
+- **Hecho desde el 1/12:** flujo «Seguridad» en GitHub (correcto), actualizaciones de Dependabot fusionadas y Atlas Cloud retirado.
+- **Descartado:** CarPlay; Atlas Cloud y Premium (cuentas, sincronización y pagos).
 
 ---
 
-## 16. Glosario
+## 14. Glosario
 
 | Término | Significado en Atlas |
 |---|---|
 | **A\*** | Algoritmo de búsqueda del camino más corto que usa una estimación (heurística) de lo que falta para llegar antes |
-| **AAL1 / AAL2** | Nivel de autenticación: solo contraseña / contraseña más código de verificación |
-| **Cola (outbox)** | Lista local de cambios pendientes de subir a la nube |
 | **CSP** | *Content Security Policy*: lista de orígenes desde los que la página puede cargar código y datos |
-| **Edge Function** | Función de servidor de Supabase (Deno) |
 | **Favorito** | Lugar guardado con un nombre propio |
 | **Grafo** | Red de cruces (nodos) y tramos de calle (aristas) sobre la que se calcula la ruta |
 | **Heurística haversine** | Distancia en línea recta sobre la esfera terrestre |
 | **Historial Rally** | Recorridos que el usuario decide guardar |
 | **IndexedDB** | Base de datos del navegador para datos grandes |
-| **Lápida** | Marca de «borrado» que se sincroniza para que los demás dispositivos también lo borren |
-| **Local-first** | El dispositivo es la fuente de la verdad; la nube es una copia |
-| **MFA / TOTP** | Verificación en dos pasos con un código de 6 cifras de una app de autenticación |
+| **Local-first** | Todo se guarda en el dispositivo, sin servidor propio |
 | **Modo Rally** | Presentación a pantalla completa tipo copiloto, con notas de curvas |
 | **Nota (pacenote)** | Indicación de copiloto: dirección, ángulo y clase de curva |
 | **Nominatim / Photon** | Servicios de búsqueda sobre los datos de OSM |
@@ -905,56 +671,50 @@ Detalle en [ATLAS_ROADMAP.md](ATLAS_ROADMAP.md).
 | **Perfil de velocidades** | Porcentaje del tiempo en movimiento en cada intervalo de velocidad |
 | **POI** | Punto de interés (gasolinera, restaurante…) |
 | **PWA** | Web que se instala y funciona como una app, también sin conexión |
-| **RLS** | *Row Level Security*: reglas de la base de datos que limitan cada fila a su dueño |
 | **Service worker** | Script del navegador que guarda la app y las teselas para usarlas sin red |
-| **Supabase** | Plataforma de backend (PostgreSQL, Auth, Storage, funciones) |
 | **Tesela** | Imagen cuadrada del mapa base |
-| **Webhook** | Aviso que Stripe envía al servidor cuando cambia un pago o una suscripción |
 | **Zustand** | Librería de estado de la app |
 
 ---
 
-## 17. Anexo: capturas y verificación
+## 15. Anexo: capturas y verificación
 
 ### Capturas
 
-48 capturas reales tomadas con `scripts/docs/capture-manual.mjs` (Chromium, servidor de desarrollo, densidad de píxel 2×). Después, `scripts/docs/compress_screenshots.py` las pasa a WebP (calidad 82, ancho máximo de 1600 px): de 67 MB a 6,8 MB, con resolución suficiente para imprimir.
+41 capturas reales tomadas con `scripts/docs/capture-manual.mjs` (Chromium, servidor de desarrollo, densidad de píxel 2×). Después, `scripts/docs/compress_screenshots.py` las pasa a WebP (calidad 82, ancho máximo de 1600 px): de 67 MB a 6,8 MB, con resolución suficiente para imprimir.
 
 | Carpeta | Contenido |
 |---|---|
 | `dashboard/` | Inicio (escritorio y móvil), búsqueda, ficha, POIs, menú del mapa, favoritos |
 | `navigation/` | Mi ubicación, ruta con parada, indicaciones, navegación (escritorio, móvil, horizontal) |
 | `rally/` | Modo Rally, variante de color, Historial, informe |
-| `profile/` | Perfil local, cuenta (entrar, crear, gratis, sincronización, Premium, seguridad) |
+| `profile/` | Perfil local |
 | `settings/` | Galería de estilos, 10 temas, ajustes por categoría, editor de mapas |
 
 Datos usados:
 
 - calles, POIs y teselas **reales** de OpenStreetMap, Esri y OpenTopoMap (Buñol);
 - búsquedas resueltas con el extracto incluido en el repositorio;
-- cuentas ficticias `@atlas.test` en la pila local, borradas al terminar;
 - el recorrido del informe se generó con lecturas a lo largo de una ruta real de la demo y lo calculó el propio motor de Atlas (datos de ejemplo).
 
 **No obtenidas (no se han simulado):**
 
 - diálogos de instalación de la PWA del propio navegador (son interfaz del navegador, no de Atlas);
-- la página de pago de Stripe Checkout y el portal (son de Stripe; en local se sustituyen por páginas de prueba);
-- correos de confirmación;
 - el aviso de iOS para girar el teléfono.
 
 ### Verificación del manual PDF
 
-- **Revisión página a página.** Las 41 páginas se renderizaron con PDFKit y se revisaron una a una. Se corrigieron tres cosas:
+- **Revisión página a página.** Las páginas (41 en la versión con la nube; ahora 35) se renderizaron con PDFKit y se revisaron una a una. Se corrigieron tres cosas:
   - símbolos que faltaban en la fuente (ahora con una fuente de respaldo);
   - el capítulo del encabezado;
   - páginas casi vacías al final de cada capítulo.
-- **Índice y enlaces.** El índice coincide con la página real de los 16 capítulos; tiene enlaces y marcadores.
+- **Índice y enlaces.** El índice coincide con la página real de los 15 capítulos; tiene enlaces y marcadores.
 - **Ortografía.** Revisada con el corrector de macOS en español.
 - **Enlaces de los Markdown.** 99 enlaces y anclas, sin enlaces rotos.
 
 ### Verificación de este dossier
 
 - Funciones, rutas de archivos, etiquetas de botones, umbrales y cifras se han comprobado contra el código fuente y las capturas.
-- Los comandos de §13 existen en `package.json` y se ejecutaron el 1/12/2026.
+- Los comandos de §11 existen en `package.json` y se ejecutaron el 11/12/2026.
 - Los resultados de las pruebas son los de la última ejecución completa.
 - No contiene credenciales, claves ni datos personales reales.

@@ -22,7 +22,7 @@ const PATTERNS = [
 ]
 // Valores públicos o de demostración que no son secretos (documentados).
 const ALLOW = [
-  /postgresql:\/\/postgres:postgres@127\.0\.0\.1/, // pila local de Supabase (CLI)
+  /postgresql:\/\/postgres:postgres@127\.0\.0\.1/, // pila local de Supabase (solo en el historial de git)
 ]
 const FORBIDDEN_FILES = /(^|\/)(\.env(\.[^/]*)?|.*\.pem|.*\.p12|.*\.jks|.*\.keystore|serviceAccount.*\.json|credentials\.json)$/
 const ALLOWED_FILES = /(^|\/)\.env\.example$/

@@ -16,8 +16,6 @@ const RoutePanel = lazy(() => loadRoute().then((m) => ({ default: m.RoutePanel }
 const SavedPanel = lazy(() => loadSaved().then((m) => ({ default: m.SavedPanel })))
 const SettingsPanel = lazy(() => loadSettings().then((m) => ({ default: m.SettingsPanel })))
 const ProfilePanel = lazy(() => loadProfile().then((m) => ({ default: m.ProfilePanel })))
-// Cuenta y nube: solo se descarga al abrirlo (quien no lo usa no baja nada de la nube).
-const CloudPanel = lazy(() => import('@/components/cloud/CloudPanel').then((m) => ({ default: m.CloudPanel })))
 
 if (typeof window !== 'undefined') {
   const idle = window.requestIdleCallback ?? ((fn: () => void) => setTimeout(fn, 1200))
@@ -93,8 +91,8 @@ export function PanelContent() {
     <div
       id="panel-content"
       role="tabpanel"
-      // Perfil y Cuenta no son pestañas de la barra (se abren desde Ajustes): llevan su propio nombre.
-      {...(tab === 'profile' ? { 'aria-label': 'Perfil' } : tab === 'cloud' ? { 'aria-label': 'Cuenta y nube' } : { 'aria-labelledby': `tab-${tab}` })}
+      // El Perfil no es una pestaña de la barra (se abre desde el avatar): lleva su propio nombre.
+      {...(tab === 'profile' ? { 'aria-label': 'Perfil' } : { 'aria-labelledby': `tab-${tab}` })}
       className="animate-fade-in"
       key={tab}
     >
@@ -105,7 +103,6 @@ export function PanelContent() {
         {tab === 'saved' && <SavedPanel />}
         {tab === 'settings' && <SettingsPanel />}
         {tab === 'profile' && <ProfilePanel />}
-        {tab === 'cloud' && <CloudPanel />}
       </Suspense>
     </div>
   )

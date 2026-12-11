@@ -5,8 +5,7 @@ Una ficha por función, comprobada contra el código el 1/12/2026. Vuelta al [do
 **Estados:**
 
 - **Publicado:** en la web pública.
-- **Sin publicar:** implementado y probado, pero solo en local.
-- **Parcial**, **Planificado** y **No implementado.**
+- **Parcial**, **Planificado**, **No implementado** y **Descartado.**
 
 ---
 
@@ -165,7 +164,7 @@ Una ficha por función, comprobada contra el código el 1/12/2026. Vuelta al [do
   - perfil de velocidades (5 intervalos; suma 100,0 %);
   - distancia, duración, media, media en movimiento, máxima sostenida, en movimiento, detenido, inicio y fin;
   - calidad de los datos.
-- **Acciones:** «Guardar recorrido» con un nombre; si ya está guardado: Renombrar, Exportar GPX (Premium, sin publicar), Eliminar y Cerrar.
+- **Acciones:** «Guardar recorrido» con un nombre; si ya está guardado: Renombrar, Exportar GPX (GPX 1.1, con segmentos separados en los huecos del GPS), Eliminar y Cerrar.
 - **Código:** `hooks/useRallyRecorder.ts`, `features/rally/tripStats.ts`, `components/rally/TripReport.tsx`.
 
 ### C3. Historial Rally · Publicado
@@ -225,7 +224,7 @@ Una ficha por función, comprobada contra el código el 1/12/2026. Vuelta al [do
 
 ### E2. Ajustes · Publicado
 
-Pestaña Ajustes, en este orden: tarjeta del perfil, «Cuenta y nube» (solo con la nube configurada) y cinco categorías.
+Pestaña Ajustes, en este orden: tarjeta del perfil y cinco categorías.
 
 | Categoría | Opciones |
 |---|---|
@@ -256,29 +255,11 @@ Pestaña Ajustes, en este orden: tarjeta del perfil, «Cuenta y nube» (solo con
 
 ---
 
-## F. Atlas Cloud y Premium (sin publicar)
-
-> Solo aparecen si la app se compila con `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`. Están probados contra la pila local de Supabase; no hay proyecto en producción.
-
-| Función | Dónde | Detalle |
-|---|---|---|
-| F1 · Cuenta | Ajustes → «Cuenta y nube» | Entrar o «Crear cuenta» (consentimiento), confirmación por correo, «¿Has olvidado la contraseña?», bloqueo tras 5 fallos |
-| F2 · Seguridad de la cuenta | Cuenta → «Seguridad» | Activar o desactivar la verificación en dos pasos (QR y clave); «Cerrar sesión en todos los dispositivos»; «Cerrar sesión y borrar los datos de este dispositivo» |
-| F3 · Eliminar la cuenta | Cuenta | Contraseña (y código), escribir «ELIMINAR»; no toca los datos locales |
-| F4 · Perfil en la nube | «Perfil en la nube» | «Subir mi perfil» y «Actualizar perfil en la nube» (también sin Premium) |
-| F5 · Sincronización | «Sincronización» | «Activar sincronización» → vista previa de lo que hay en el dispositivo y elección de tipos → «Subir y activar». Estado («Al día», pendientes, errores, avisos de conflicto); «Sincronizar ahora»; «Comprobar la nube»; «Qué se sincroniza»; «Desactivar sincronización». Requiere Premium |
-| F6 · Premium | «Atlas Premium» | Funciones, plan mensual o anual, «Suscribirme» (Stripe Checkout), «Gestionar suscripción» (portal), «Restaurar acceso» |
-| F7 · Privacidad | «Privacidad y datos» | Explicación y «Descargar mis datos de la nube» (JSON) |
-| F8 · Exportar GPX | Informe de un recorrido guardado | GPX 1.1 con segmentos separados en los huecos del GPS; requiere Premium |
-
----
-
-## G. No implementado o planificado
+## F. No implementado o planificado
 
 | Función | Estado |
 |---|---|
-| Vehículos (registrar y asociar a recorridos) | Parcial: solo la tabla en la base de datos |
-| Rally Pro, análisis avanzado, mapas avanzados, planificación avanzada | Planificado: aparecen como «próximamente» en Premium, sin código |
+| Cuentas, sincronización en la nube y Premium | Descartado: Atlas funciona sin cuentas ni servidor propio |
 | Tráfico en tiempo real, restricciones de giro, carriles, límites de velocidad | No implementado |
 | Perfil de bicicleta | Pendiente (README) |
 | Importar .osm, .pbf y GeoJSON | Pendiente (README) |

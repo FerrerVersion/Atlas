@@ -30,11 +30,4 @@ test-results
 playwright-report
 .env
 
-# Supabase local / secretos de Edge Functions
-supabase/.temp
-supabase/.branches
-supabase/functions/.env
-supabase/functions/.env.*
-!supabase/functions/.env.example
 .env.*
-!.env.example

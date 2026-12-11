@@ -384,7 +384,7 @@ def diagram_offline():
     d = Drawing(w, h)
     colw = (w - 8 * mm) / 2
     cols = [('Sin conexión', '#16a34a', ['Abrir Atlas (tras la primera visita)', 'Mapa y teselas ya vistos', 'Favoritos, historial, perfil y foto', 'Rutas por calles ya descargadas', 'Demo offline de Buñol', 'Historial Rally e informes', 'Ajustes y editor de mapas']),
-            ('Necesita conexión', '#ea580c', ['Primera visita', 'Teselas de zonas nuevas', 'Buscar lugares nuevos', 'Descargar calles nuevas', '«¿Qué hay aquí?» (nombre de un punto)', 'Cuenta y sincronización (próximamente)', 'Pagos de Premium (próximamente)'])]
+            ('Necesita conexión', '#ea580c', ['Primera visita', 'Teselas de zonas nuevas', 'Buscar lugares nuevos', 'Descargar calles nuevas', '«¿Qué hay aquí?» (nombre de un punto)'])]
     for i, (title, col, items) in enumerate(cols):
         x = i * (colw + 8 * mm)
         d.add(Rect(x, 0, colw, h, rx=8, ry=8, fillColor=colors.HexColor('#f8fafc'), strokeColor=colors.HexColor(col), strokeWidth=1.2))

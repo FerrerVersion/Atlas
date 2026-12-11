@@ -1,10 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from '@/app/Link'
-import { ChevronRight, Cloud, Database, ImagePlus, Info, Monitor, Moon, Navigation, Palette, RotateCcw, Satellite, Sun, Trash2 } from 'lucide-react'
+import { ChevronRight, Database, ImagePlus, Info, Monitor, Moon, Navigation, Palette, RotateCcw, Satellite, Sun, Trash2 } from 'lucide-react'
 import { Avatar } from '@/components/profile/Avatar'
 import { Button } from '@/components/ui/Button'
 import { Segmented, Toggle } from '@/components/ui/Controls'
-import { cloudConfig } from '@/features/cloud/config'
 import { loadDemoData } from '@/features/osm/demoData'
 import { networkStore, useNetworkVersion } from '@/features/osm/networkStore'
 import { OVERPASS_ENDPOINTS } from '@/features/osm/overpassService'
@@ -23,7 +22,6 @@ export function SettingsPanel() {
   return (
     <div className="space-y-7">
       <ProfileShortcut />
-      {cloudConfig.enabled && <CloudShortcut />}
       <Appearance />
       <NavigationSettings />
       <GpsSettings />
@@ -71,26 +69,6 @@ function ProfileShortcut() {
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-semibold">{profile ? profile.name : 'Crea tu perfil'}</span>
         <span className="block text-xs text-slate-600 dark:text-slate-400">{profile ? 'Perfil local de este dispositivo' : 'Nombre y foto, solo en este dispositivo'}</span>
-      </span>
-      <ChevronRight className="h-4 w-4 text-slate-500" aria-hidden="true" />
-    </button>
-  )
-}
-
-/** Cuenta y nube (opcional). Solo aparece si esta versión de Atlas tiene la nube configurada. */
-function CloudShortcut() {
-  return (
-    <button
-      type="button"
-      onClick={() => useAppStore.getState().setPanelTab('cloud')}
-      className="focus-ring -mt-4 flex w-full items-center gap-3 rounded-2xl bg-slate-900/5 p-3 text-left hover:bg-slate-900/8 dark:bg-white/5 dark:hover:bg-white/8"
-    >
-      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent/12 text-accent">
-        <Cloud className="h-5 w-5" aria-hidden="true" />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-semibold">Cuenta y nube</span>
-        <span className="block text-xs text-slate-600 dark:text-slate-400">Opcional: copia en la nube y Premium</span>
       </span>
       <ChevronRight className="h-4 w-4 text-slate-500" aria-hidden="true" />
     </button>

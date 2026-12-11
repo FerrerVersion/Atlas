@@ -2,8 +2,6 @@ import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
   testDir: './e2e',
-  // Las pruebas de la nube usan la pila local de Supabase: playwright.cloud.config.ts.
-  testIgnore: 'cloud/**',
   timeout: 45_000,
   fullyParallel: true,
   // Pocas instancias: los tests usan mapas y builds reales y son sensibles a la carga de CPU.

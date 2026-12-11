@@ -10,7 +10,7 @@ const allowed = (sources: string[], url: string) => {
 }
 
 describe('Política de seguridad de contenido (CSP)', () => {
-  const csp = contentSecurityPolicy('https://abcd.supabase.co/')
+  const csp = contentSecurityPolicy()
 
   it('sin scripts en línea, eval, plugins ni marcos', () => {
     expect(directive(csp, 'script-src')).toEqual(["'self'"])
@@ -25,7 +25,6 @@ describe('Política de seguridad de contenido (CSP)', () => {
     for (const e of OVERPASS_ENDPOINTS) expect(allowed(connect, e), e).toBe(true)
     expect(allowed(connect, 'https://photon.komoot.io/api')).toBe(true)
     expect(allowed(connect, 'https://nominatim.openstreetmap.org/reverse')).toBe(true)
-    expect(connect).toContain('https://abcd.supabase.co')
     const img = directive(csp, 'img-src')
     for (const p of Object.values(TILE_PROVIDERS)) expect(allowed(img, p.url), p.url).toBe(true)
   })
@@ -35,8 +34,4 @@ describe('Política de seguridad de contenido (CSP)', () => {
     expect(directive(csp, 'connect-src').some((s) => s.includes('*'))).toBe(false)
   })
 
-  it('sin URL de Supabase (o con una inválida), no se añade nada', () => {
-    expect(contentSecurityPolicy('')).not.toMatch(/supabase/)
-    expect(contentSecurityPolicy('javascript:alert(1)')).not.toMatch(/javascript/)
-  })
 })

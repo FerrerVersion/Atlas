@@ -37,22 +37,18 @@ const nonBlockingCss = (): Plugin => ({
  * Política de seguridad de contenido (CSP) y de Referer, solo en la compilación (el servidor
  * de desarrollo necesita scripts en línea). GitHub Pages no permite cabeceras HTTP, así que
  * van en <meta>: `frame-ancestors` no funciona en <meta>; el anti-clickjacking lo hace
- * main.tsx (ver docs/security/ATLAS_SECURITY_ARCHITECTURE.md).
+ * main.tsx.
  */
 const securityMeta = (): Plugin => {
-  let supabaseUrl = ''
   return {
     name: 'atlas-seguridad-meta',
     apply: 'build',
-    configResolved(c) {
-      supabaseUrl = c.env.VITE_SUPABASE_URL ?? ''
-    },
     transformIndexHtml: {
       order: 'post',
       handler: (html) =>
         html.replace(
           '<meta charset="UTF-8" />',
-          `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${contentSecurityPolicy(supabaseUrl)}" />\n    <meta name="referrer" content="strict-origin-when-cross-origin" />`,
+          `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${contentSecurityPolicy()}" />\n    <meta name="referrer" content="strict-origin-when-cross-origin" />`,
         ),
     },
   }
@@ -111,8 +107,7 @@ export default defineConfig({
         // La demo offline (300 kB) solo se descarga si se usa.
         // Tipografías: solo alfabetos latinos (los demás se bajan si alguna vez hacen falta).
         globPatterns: ['**/*.{js,css,html,svg}', 'pwa-192.png', '**/*-latin-*.woff2'],
-        // La nube es opcional: su librería solo se guarda en quien la usa (ver runtimeCaching).
-        globIgnores: ['**/demo-*.js', '**/supabase-*.js'],
+        globIgnores: ['**/demo-*.js'],
         navigateFallback: `${base}index.html`,
         runtimeCaching: [
           {
@@ -128,11 +123,6 @@ export default defineConfig({
               expiration: { maxEntries: 3000, maxAgeSeconds: 14 * 24 * 3600, purgeOnQuotaError: true },
               cacheableResponse: { statuses: [0, 200] },
             },
-          },
-          {
-            urlPattern: /\/assets\/supabase-.*\.js$/,
-            handler: 'CacheFirst',
-            options: { cacheName: 'atlas-nube', expiration: { maxEntries: 4 } },
           },
           {
             urlPattern: /\/assets\/demo-.*\.js$/,
@@ -156,8 +146,6 @@ export default defineConfig({
           groups: [
             { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
             { name: 'leaflet', test: /node_modules[\\/](leaflet|react-leaflet|@react-leaflet)[\\/]/ },
-            // La nube es opcional: su librería no entra en la carga inicial.
-            { name: 'supabase', test: /node_modules[\\/](@supabase|tslib|iceberg-js)[\\/]/ },
             { name: 'vendor', test: /node_modules[\\/]/ },
           ],
         },
@@ -170,8 +158,7 @@ export default defineConfig({
     setupFiles: process.env.ATLAS_BENCH === '1' ? [] : ['./src/tests/setup.ts'],
     // Los benchmarks (src/bench) solo se ejecutan con `npm run bench`.
     include: process.env.ATLAS_BENCH === '1' ? ['src/bench/**/*.test.ts'] : ['src/**/*.test.{ts,tsx}'],
-    // La integración con la nube necesita la pila local de Supabase: `npm run test:cloud`.
-    exclude: process.env.ATLAS_BENCH === '1' ? [] : ['src/bench/**', 'src/tests/cloud-integration/**', 'node_modules/**'],
+    exclude: process.env.ATLAS_BENCH === '1' ? [] : ['src/bench/**', 'node_modules/**'],
     css: false,
   },
 })

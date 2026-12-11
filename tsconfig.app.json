@@ -22,6 +22,5 @@
     "noUncheckedIndexedAccess": false,
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["src"],
-  "exclude": ["src/tests/cloud-integration"]
+  "include": ["src"]
 }

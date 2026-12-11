@@ -2,20 +2,17 @@
 /**
  * Capturas REALES de Atlas para el manual de usuario (docs/atlas-documentation/screenshots).
  *
- * Requisitos: servidor de desarrollo (`npx vite --port 5173`, con .env.development.local de la
- * pila local) y `npx supabase start` para las pantallas de cuenta y Premium.
+ * Requisito: servidor de desarrollo (`npx vite --port 5173`).
  *   node scripts/docs/capture-manual.mjs
+ *   ONLY_STEP='perfil y ajustes' node scripts/docs/capture-manual.mjs   (repite solo un paso)
  *   python3 scripts/docs/compress_screenshots.py   (PNG → WebP comprimido)
  *
  * Datos: calles y lugares REALES de OpenStreetMap (extracto de Buñol incluido en el repo y
- * teselas reales). La búsqueda usa el extracto en lugar de Photon (resultados estables). Las
- * cuentas son ficticias (@atlas.test) en la pila local y se borran al terminar. Junto a cada
- * imagen se guarda la posición de los controles (manifest.json) para anotarla después.
+ * teselas reales). La búsqueda usa el extracto en lugar de Photon (resultados estables). Junto
+ * a cada imagen se guarda la posición de los controles (manifest.json) para anotarla después.
  */
 import { chromium } from '@playwright/test'
-import { createClient } from '@supabase/supabase-js'
-import { execSync } from 'node:child_process'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 const ROOT = resolve(import.meta.dirname, '../..')
@@ -116,7 +113,10 @@ async function shot(page, cat, name, marks = [], opts = {}) {
   }
 }
 
+const ONLY_STEP = process.env.ONLY_STEP
+
 async function step(label, fn) {
+  if (ONLY_STEP && label !== ONLY_STEP) return
   try {
     await fn()
   } catch (e) {
@@ -438,76 +438,13 @@ await step('editor mapas', async () => {
   await ctx.close()
 })
 
-/* ----------------------- 6. Cuenta, nube, Premium --------------------- */
-await step('cuenta y nube', async () => {
-  const st = JSON.parse(execSync('npx supabase status -o json', { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString())
-  const admin = createClient(st.API_URL, st.SERVICE_ROLE_KEY, { auth: { persistSession: false } })
-  const email = `ana.manual-${Date.now()}@atlas.test`
-  const password = 'pruebaAtlas2026'
-  const { data: created, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true })
-  if (error) throw error
-  const uid = created.user.id
-  try {
-    const { ctx, page } = await newPage(browser, { viewport: { width: 1280, height: 2200 }, state: { profile: { id: 'udoc', name: 'Ana', createdAt: 1, updatedAt: 1, hasPhoto: false } } })
-    await tab(page, 'Ajustes')
-    await page.getByRole('button', { name: /Cuenta y nube/ }).click()
-    await page.getByTestId('cloud-panel').waitFor()
-    await page.waitForTimeout(800)
-    await shot(page, 'profile', '26-cuenta-entrar', [], { clip: page.locator('#panel-content') })
-    await page.getByRole('radio', { name: 'Crear cuenta' }).click()
-    await page.waitForTimeout(300)
-    await shot(page, 'profile', '27-cuenta-crear', [], { clip: page.locator('#panel-content') })
-    await page.getByRole('radio', { name: 'Entrar' }).click()
-    await page.getByLabel('Correo electrónico').fill(email)
-    await page.getByLabel('Contraseña', { exact: true }).fill(password)
-    await page.getByRole('button', { name: 'Iniciar sesión' }).click()
-    await page.getByTestId('cloud-account').waitFor()
-    await page.waitForTimeout(1200)
-    await shot(page, 'profile', '28-cuenta-gratis', [], { clip: page.locator('#panel-content') })
-    // Premium activo (como lo dejaría el webhook de Stripe) → sincronización.
-    const short = uid.replace(/-/g, '').slice(0, 16)
-    await admin.schema('billing').from('billing_customers').upsert({ user_id: uid, stripe_customer_id: `cus_doc${short}` })
-    await admin.schema('billing').from('subscriptions').upsert({ id: `sub_doc${short}`, user_id: uid, stripe_customer_id: `cus_doc${short}`, status: 'active', price_id: 'price_atlas_yearly_test', plan: 'yearly', current_period_end: new Date(Date.now() + 200 * 864e5).toISOString(), stripe_updated_at: new Date().toISOString() })
-    await page.reload()
-    await tab(page, 'Ajustes')
-    await page.getByRole('button', { name: /Cuenta y nube/ }).click()
-    await page.getByRole('button', { name: 'Activar sincronización' }).click()
-    await page.getByTestId('sync-preview').waitFor()
-    await page.waitForTimeout(500)
-    await shot(page, 'profile', '29-sincronizacion-vista-previa', [], { clip: page.locator('#panel-content') })
-    await page.getByRole('button', { name: 'Subir y activar' }).click()
-    await page.getByTestId('sync-status').getByText(/Al día/).waitFor({ timeout: 20000 })
-    await page.waitForTimeout(500)
-    await shot(page, 'profile', '30-cuenta-premium-sincronizada', [], { clip: page.locator('#panel-content') })
-    await page.getByTestId('cloud-security').locator('summary').click()
-    await page.waitForTimeout(400)
-    await shot(page, 'profile', '31-seguridad-cuenta', [], { clip: page.locator('#panel-content') })
-    await ctx.close()
-
-    // Oferta Premium (otra cuenta sin suscripción).
-    const email2 = `luis.manual-${Date.now()}@atlas.test`
-    const { data: c2 } = await admin.auth.admin.createUser({ email: email2, password, email_confirm: true })
-    try {
-      const { ctx: ctx2, page: p2 } = await newPage(browser, { viewport: { width: 1280, height: 2200 } })
-      await tab(p2, 'Ajustes')
-      await p2.getByRole('button', { name: /Cuenta y nube/ }).click()
-      await p2.getByLabel('Correo electrónico').fill(email2)
-      await p2.getByLabel('Contraseña', { exact: true }).fill(password)
-      await p2.getByRole('button', { name: 'Iniciar sesión' }).click()
-      await p2.getByTestId('premium-offer').waitFor()
-      await p2.getByTestId('premium-offer').scrollIntoViewIfNeeded()
-      await p2.waitForTimeout(600)
-      await shot(p2, 'profile', '32-premium-oferta', [], { clip: p2.locator('#premium') })
-      await ctx2.close()
-    } finally {
-      await admin.auth.admin.deleteUser(c2.user.id)
-    }
-  } finally {
-    await admin.auth.admin.deleteUser(uid)
-  }
-})
-
 await browser.close()
-writeFileSync(resolve(OUT, 'manifest.json'), JSON.stringify(manifest, null, 2))
+// Con ONLY_STEP se conservan las demás capturas del manifiesto (las repetidas se sustituyen).
+const manPath = resolve(OUT, 'manifest.json')
+const previous = ONLY_STEP && existsSync(manPath) ? JSON.parse(readFileSync(manPath, 'utf8')) : {}
+const base = (k) => k.replace(/\.(png|webp)$/, '')
+const retaken = new Set(Object.keys(manifest).map(base))
+const kept = Object.fromEntries(Object.entries(previous).filter(([k]) => !retaken.has(base(k))))
+writeFileSync(manPath, JSON.stringify({ ...kept, ...manifest }, null, 2))
 console.log(`\n${Object.keys(manifest).length} capturas. Fallos: ${failed.length}`)
 for (const f of failed) console.log('  -', f)

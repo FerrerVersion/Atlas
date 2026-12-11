@@ -3,13 +3,7 @@
  * el HTML compilado) y la comprueban las pruebas (src/tests/security/csp.test.ts).
  */
 const OVERPASS_HOSTS = ['https://overpass-api.de', 'https://overpass.private.coffee', 'https://maps.mail.ru']
-export function contentSecurityPolicy(supabaseUrl?: string): string {
-  let supabase = ''
-  try {
-    supabase = supabaseUrl ? new URL(supabaseUrl).origin : ''
-  } catch {
-    supabase = ''
-  }
+export function contentSecurityPolicy(): string {
   return [
     "default-src 'self'",
     "script-src 'self'",
@@ -17,7 +11,7 @@ export function contentSecurityPolicy(supabaseUrl?: string): string {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com https://*.tile.opentopomap.org",
     "font-src 'self' data:",
-    ['connect-src', "'self'", 'blob:', ...OVERPASS_HOSTS, 'https://photon.komoot.io', 'https://nominatim.openstreetmap.org', supabase].filter(Boolean).join(' '),
+    ['connect-src', "'self'", 'blob:', ...OVERPASS_HOSTS, 'https://photon.komoot.io', 'https://nominatim.openstreetmap.org'].join(' '),
     "worker-src 'self'",
     "manifest-src 'self'",
     "object-src 'none'",

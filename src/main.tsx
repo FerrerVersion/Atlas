@@ -70,6 +70,4 @@ if (isFramed()) {
   const idle = (cb: () => void) =>
     'requestIdleCallback' in window ? window.requestIdleCallback(cb, { timeout: 10_000 }) : setTimeout(cb, 5_000)
   idle(() => void purgeCache().catch(() => undefined))
-  // Atlas Cloud (opcional): solo se carga si hay sesión guardada o se vuelve de un enlace.
-  void import('./features/cloud/boot').then((m) => m.bootCloud()).catch(() => undefined)
 })

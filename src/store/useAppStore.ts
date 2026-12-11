@@ -30,7 +30,7 @@ export interface FavoriteDraft {
 
 export type UiMode = 'light' | 'dark' | 'system'
 /** `profile` no es una pestaña de la barra: se abre desde el avatar (y desde Ajustes). */
-export type PanelTab = 'explore' | 'route' | 'styles' | 'saved' | 'settings' | 'profile' | 'cloud'
+export type PanelTab = 'explore' | 'route' | 'styles' | 'saved' | 'settings' | 'profile'
 
 export interface NavPrefs {
   profile: TravelProfile

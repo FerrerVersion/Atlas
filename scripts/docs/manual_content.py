@@ -295,7 +295,7 @@ CHAPTERS = [
             'Encuéntralo en **Guardado → Historial Rally**: búscalo, ábrelo, renómbralo o elimínalo.',
         ]),
         ('img', S + 'rally/15-historial-rally.webp', 'Historial Rally en la pestaña Guardado.', {'width': 0.9}),
-        ('avail', 'Exportar GPX', 'En un recorrido guardado puede aparecer **Exportar GPX**, para llevar tu trazado a otras apps. Es una función de **Atlas Premium** (capítulo 11) y todavía no está disponible en la versión publicada.'),
+        ('tip', 'Exportar GPX', 'En un recorrido guardado, pulsa **Exportar GPX** para llevar tu trazado a otras apps. El archivo se genera en tu dispositivo, sin enviar nada.'),
         ('warn', 'Respeta las normas', 'El Modo Rally es una ayuda de lectura de la carretera, no una invitación a correr. Los informes son descriptivos: no hay récords ni comparaciones. Cumple siempre los límites de velocidad y las normas de tráfico.'),
     ]),
     # ------------------------------------------------------------------ 9
@@ -340,8 +340,8 @@ CHAPTERS = [
         ('img', S + 'settings/25-editor-mapas.webp', 'Editor de mapas personalizados.', {'width': 0.9}),
     ]),
     # ------------------------------------------------------------------ 10
-    ('Perfil y cuenta', 'Tu perfil local y la cuenta opcional', [
-        ('h', 'Perfil local (sin cuenta)'),
+    ('Perfil', 'Tu perfil local', [
+        ('h', 'Crear tu perfil'),
         ('steps', [
             'Pulsa el **avatar** de la esquina superior (o la tarjeta del perfil en Ajustes).',
             'Escribe un nombre o apodo (de 1 a 30 caracteres; no tiene que ser real) y pulsa **Crear perfil**.',
@@ -353,77 +353,8 @@ CHAPTERS = [
             (S + 'profile/23-perfil.webp', 'Perfil con estadísticas locales.'),
         ]),
         ('p', 'El perfil muestra datos de este dispositivo: favoritos, recorridos guardados y kilómetros. **Se guarda únicamente en tu dispositivo**: no hay correo, contraseña ni servidor.'),
-        ('avail', 'Cuenta y nube: aún no disponible', 'Lo que sigue describe la **cuenta opcional (Atlas Cloud)**, que ya está programada y probada pero **todavía no está activa en la versión publicada**. Si en tu Atlas no aparece «Cuenta y nube» en Ajustes, es por eso: todo lo demás funciona igual.'),
-        ('h', 'Crear una cuenta'),
-        ('steps', [
-            'Ajustes → **Cuenta y nube** → **Crear cuenta**.',
-            'Escribe tu correo y una contraseña (mínimo 10 caracteres, con letras y números).',
-            'Marca la casilla de consentimiento y pulsa **Crear cuenta**.',
-            'Abre el enlace del correo que recibirás para confirmar la cuenta.',
-        ]),
-        ('imgrow', [
-            (S + 'profile/26-cuenta-entrar.webp', 'Iniciar sesión.'),
-            (S + 'profile/27-cuenta-crear.webp', 'Crear cuenta (con consentimiento).'),
-        ]),
-        ('h', 'Iniciar y cerrar sesión'),
-        ('bullets', [
-            '**Entrar** con tu correo y contraseña. La sesión se mantiene al volver a abrir Atlas.',
-            'Tras 5 contraseñas incorrectas seguidas, la cuenta se bloquea unos minutos por seguridad.',
-            '**Cerrar sesión** no borra nada de tu dispositivo.',
-        ]),
-        ('h', 'Recuperar el acceso'),
-        ('steps', [
-            'En la pantalla de entrar, pulsa **¿Has olvidado la contraseña?**',
-            'Escribe tu correo y pulsa **Enviar enlace**.',
-            'Abre el enlace del correo: Atlas te pedirá una contraseña nueva.',
-        ]),
-        ('h', 'Seguridad de la cuenta'),
-        ('img', S + 'profile/31-seguridad-cuenta.webp', 'Opciones de seguridad de la cuenta.', {'width': 0.62, 'crop': (0.09, 0.34)}),
-        ('bullets', [
-            '**Activar verificación en dos pasos**: escanea el código QR con una app de autenticación y escribe el código de 6 cifras. Desde entonces, al entrar se te pedirá ese código.',
-            '**Cerrar sesión en todos los dispositivos**: útil si perdiste un móvil.',
-            '**Cerrar sesión y borrar los datos de este dispositivo**: para ordenadores o móviles compartidos. Borra de este dispositivo tus favoritos, recorridos, perfil, foto e historial; lo que hay en la nube no se toca.',
-        ]),
-        ('h', 'Perfil en la nube y sincronización'),
-        ('p', '**Subir mi perfil** guarda tu nombre y tu foto en la nube (gratis). La **sincronización** de favoritos, recorridos y ajustes entre dispositivos es parte de Atlas Premium: antes de activarla verás qué hay en tu dispositivo y elegirás qué subir. Nada se borra de tu dispositivo.'),
-        ('imgrow', [
-            (S + 'profile/29-sincronizacion-vista-previa.webp', 'Vista previa antes de subir.', (0.37, 0.64)),
-            (S + 'profile/30-cuenta-premium-sincronizada.webp', 'Sincronización al día (con Premium activo).', (0.36, 0.72)),
-        ]),
-        ('h', 'Eliminar la cuenta'),
-        ('p', 'Pulsa **Eliminar cuenta**, escribe tu contraseña (y el código si usas la verificación en dos pasos) y escribe **ELIMINAR**. Se borran para siempre la cuenta y todo lo guardado en la nube, y se cancela Premium si lo tienes. Los datos de tu dispositivo **no** se tocan.'),
     ]),
     # ------------------------------------------------------------------ 11
-    ('Atlas Premium', 'Funciones adicionales con suscripción', [
-        ('avail', 'Pendiente de publicar', '**Atlas Premium todavía no está a la venta.** Los pagos están programados y probados en un entorno de pruebas, pero no hay cobros reales ni la opción aparece en la versión publicada. Este capítulo describe cómo funcionará según lo ya construido.'),
-        ('h', 'Gratis frente a Premium'),
-        ('table', ['', 'Gratis', 'Premium'], [
-            ['Mapas, búsqueda, rutas, navegación, Modo Rally, informes, favoritos, perfil, estilos, offline', 'Sí', 'Sí'],
-            ['Perfil en la nube (nombre y foto)', 'Sí (con cuenta)', 'Sí'],
-            ['Copia y sincronización en la nube', '—', 'Sí'],
-            ['Exportar recorridos en GPX', '—', 'Sí'],
-            ['Historial en la nube sin límite', '—', 'Sí'],
-            ['Rally Pro, análisis avanzado, mapas avanzados, planificación avanzada', '—', 'Próximamente'],
-        ], [0.6, 0.2, 0.2]),
-        ('p', 'Nada de lo que ya usas en Atlas pasa a ser de pago.'),
-        ('img', S + 'profile/32-premium-oferta.webp', 'Pantalla de Atlas Premium (entorno de pruebas).', {'width': 0.6}),
-        ('h', 'Cómo suscribirse (cuando esté disponible)'),
-        ('steps', [
-            'Inicia sesión y confirma tu correo.',
-            'En Ajustes → Cuenta y nube → **Atlas Premium**, elige el plan: **3,99 € al mes** o **29,99 € al año**.',
-            'Pulsa **Suscribirme**: se abrirá la página de pago segura de Stripe. Atlas no ve los datos de tu tarjeta.',
-            'Al volver, Atlas comprueba el pago con el servidor y activa Premium en unos segundos.',
-        ]),
-        ('h', 'Gestionar y cancelar'),
-        ('bullets', [
-            '**Gestionar suscripción** abre el portal de Stripe: cambia de plan o de tarjeta, consulta facturas o **cancela**.',
-            'Si cancelas, Premium sigue activo hasta el final del periodo pagado.',
-            'Si Premium termina, la sincronización se pausa, pero tus datos de la nube se conservan y puedes verlos, exportarlos o borrarlos.',
-            '**Restaurar acceso** vuelve a comprobar tu suscripción si pagaste y Premium no se activó.',
-        ]),
-        ('note', 'Precios', 'Los precios indicados son los configurados en la app. El importe final lo muestra la página de pago de Stripe antes de confirmar.'),
-    ]),
-    # ------------------------------------------------------------------ 12
     ('Uso sin Internet', 'Qué funciona sin conexión', [
         ('p', 'Atlas guarda en tu dispositivo la aplicación, el mapa que ya has visto y tus datos. Sin conexión puedes seguir usando buena parte de la app.'),
         ('diagram', 'offline', 'Qué funciona con y sin conexión.'),
@@ -436,11 +367,11 @@ CHAPTERS = [
             'Tus recorridos del Historial Rally.',
         ]),
         ('h', 'Al recuperar la conexión'),
-        ('p', 'Lo que falte se descarga cuando lo necesites (al mover el mapa o calcular una ruta). Si usas la cuenta con sincronización (próximamente), los cambios pendientes se suben solos.'),
+        ('p', 'Lo que falte se descarga cuando lo necesites (al mover el mapa o calcular una ruta).'),
         ('tip', 'Pruébalo sin conexión', 'En **Ajustes → Cargar demo offline (Buñol)** se cargan calles y lugares reales de Buñol incluidos en la app: puedes buscar y calcular rutas allí sin Internet (las teselas del fondo sí necesitan conexión la primera vez).'),
         ('warn', 'Limitaciones', 'La primera visita necesita conexión. Sin Internet no puedes buscar lugares nuevos ni calcular rutas por zonas cuyas calles no se hayan descargado. En algunos modos privados del navegador, lo guardado solo dura la sesión.'),
     ]),
-    # ------------------------------------------------------------------ 13
+    # ------------------------------------------------------------------ 12
     ('Solución de problemas', 'Qué hacer cuando algo no va', [
         ('problem', 'El GPS no funciona', 'Permiso de ubicación denegado, ubicación desactivada en el dispositivo o señal débil (interiores, túneles).',
             ['Comprueba que la ubicación del dispositivo está activada.', 'En los ajustes del navegador, permite la ubicación para el sitio de Atlas y recarga la página.', 'Sal al exterior o espera unos segundos a que mejore la señal; «—» en la velocidad indica señal poco fiable.'],
@@ -460,18 +391,9 @@ CHAPTERS = [
         ('problem', 'La aplicación va lenta', 'Muchas calles cargadas en memoria, estilos con efectos o un dispositivo antiguo.',
             ['Usa un estilo sencillo (Clásico o Minimalista).', 'En Ajustes → Datos, vacía la caché.', 'Cierra otras pestañas o apps.'],
             'Si va lenta incluso con el estilo Clásico.'),
-        ('problem', 'No se sincronizan los datos (próximamente)', 'Sin conexión, sin Premium activo, sincronización desactivada o una navegación en curso (Atlas espera a que termine).',
-            ['Comprueba el estado en Cuenta y nube → Sincronización.', 'Pulsa «Sincronizar ahora».', 'Si dice «Sin Premium activo», pulsa «Restaurar acceso».'],
-            'Si el estado muestra un error que no desaparece.'),
-        ('problem', 'No puedo acceder a mi cuenta (próximamente)', 'Contraseña olvidada, correo sin confirmar o bloqueo temporal tras varios intentos.',
-            ['Usa «¿Has olvidado la contraseña?».', 'Busca el correo de confirmación (también en spam).', 'Si viste «Demasiados intentos», espera unos minutos.'],
-            'Si no recibes ningún correo de Atlas.'),
-        ('problem', 'Problemas con Premium (próximamente)', 'El pago aún se está confirmando o no llegó la confirmación de Stripe.',
-            ['Espera un minuto: Atlas comprueba el pago automáticamente.', 'Pulsa «Restaurar acceso».', 'En «Gestionar suscripción», comprueba el estado en Stripe.'],
-            'Si pagaste y tras restaurar sigue sin activarse.'),
-        ('note', 'Contactar con soporte', 'Atlas aún no tiene un canal de soporte oficial (correo o formulario). Consulta el capítulo 16.'),
+        ('note', 'Contactar con soporte', 'Atlas aún no tiene un canal de soporte oficial (correo o formulario). Consulta el capítulo 15.'),
     ]),
-    # ------------------------------------------------------------------ 14
+    # ------------------------------------------------------------------ 13
     ('Seguridad y privacidad', 'Tus datos y un uso responsable', [
         ('warn', 'Antes de conducir', 'Configura la ruta y maneja la aplicación **antes de iniciar la marcha**. **No manipules el teléfono mientras conduces.** Usa un soporte homologado. Atlas no sustituye a la señalización vial ni al criterio del conductor: ante cualquier contradicción, manda la señalización.'),
         ('h', 'Permisos de ubicación'),
@@ -481,16 +403,8 @@ CHAPTERS = [
             ['Favoritos, búsquedas recientes, perfil y ajustes', 'En tu dispositivo (almacenamiento del navegador).'],
             ['Foto de perfil y recorridos', 'En tu dispositivo (base de datos del navegador).'],
             ['Mapa y calles vistos', 'Caché del navegador (caduca sola).'],
-            ['Con cuenta y sincronización (próximamente)', 'Además, una copia en la nube solo de lo que elijas; puedes descargarla o borrarla.'],
         ], [0.45, 0.55]),
         ('p', 'Para mostrar el mapa y buscar, tu navegador pide datos a servicios de mapas (OpenStreetMap, Esri, OpenTopoMap): como en cualquier web de mapas, esos servicios reciben la zona consultada. Atlas no envía estadísticas de uso.'),
-        ('h', 'Protección de la cuenta (próximamente)'),
-        ('bullets', [
-            'Usa una contraseña larga y única para Atlas.',
-            'Activa la **verificación en dos pasos**.',
-            'Si pierdes un dispositivo, usa **Cerrar sesión en todos los dispositivos**.',
-            'En dispositivos compartidos, usa **Cerrar sesión y borrar los datos de este dispositivo**.',
-        ]),
         ('h', 'Buenas prácticas'),
         ('bullets', [
             'Protege tu dispositivo con bloqueo de pantalla: los datos locales no van cifrados por Atlas.',
@@ -498,10 +412,10 @@ CHAPTERS = [
             'Mantén el navegador actualizado.',
         ]),
     ]),
-    # ------------------------------------------------------------------ 15
+    # ------------------------------------------------------------------ 14
     ('Preguntas frecuentes', '', [
-        ('qa', '¿Atlas es gratis?', 'Sí. Todo lo que hay en la versión publicada es gratuito y no necesita cuenta. Atlas Premium (todavía no disponible) añadirá funciones extra sin recortar las actuales.'),
-        ('qa', '¿Necesito crear una cuenta?', 'No. La cuenta será opcional y solo servirá para la copia en la nube y Premium.'),
+        ('qa', '¿Atlas es gratis?', 'Sí. Todo es gratuito y no necesita cuenta.'),
+        ('qa', '¿Necesito crear una cuenta?', 'No. Atlas no tiene cuentas: tus datos se guardan solo en tu dispositivo.'),
         ('qa', '¿Atlas envía mi ubicación a algún sitio?', 'No. La ubicación se usa en tu dispositivo y solo cuando tú la pides.'),
         ('qa', '¿De dónde salen los mapas y los nombres?', 'De OpenStreetMap (datos y nombres) y de los servicios de teselas de OpenStreetMap, Esri y OpenTopoMap. Puedes ver todas las fuentes en Ajustes → Acerca de Atlas.'),
         ('qa', '¿Tiene tráfico en tiempo real o límites de velocidad?', 'No. Atlas no dispone de esos datos. Tampoco tiene en cuenta restricciones de giro ni carriles.'),
@@ -509,14 +423,14 @@ CHAPTERS = [
         ('qa', '¿Por qué una ruta tarda en aparecer?', 'Atlas descarga en el momento las calles de servidores públicos de OpenStreetMap; si están saturados, tarda más.'),
         ('qa', '¿La voz lee las notas del Modo Rally?', 'No: la voz lee las indicaciones normales de navegación.'),
         ('qa', '¿Se graban mis recorridos siempre?', 'Solo en el Modo Rally con el GPS real, y solo se guardan en el Historial si tú pulsas «Guardar recorrido». La simulación nunca se graba.'),
-        ('qa', '¿Puedo usar Atlas sin conexión?', 'En parte: la app, el mapa ya visto, tus datos y las rutas por calles ya descargadas. Ver el capítulo 12.'),
+        ('qa', '¿Puedo usar Atlas sin conexión?', 'En parte: la app, el mapa ya visto, tus datos y las rutas por calles ya descargadas. Ver el capítulo 11.'),
         ('qa', '¿Cómo borro mis datos?', 'En Ajustes → Datos y almacenamiento puedes eliminar recorridos y favoritos o restablecer los ajustes. También puedes borrar los datos del sitio desde el navegador.'),
         ('qa', '¿Funciona igual en iPhone?', 'Sí, con una diferencia: en el Modo Rally tendrás que girar tú el teléfono a horizontal.'),
     ]),
-    # ------------------------------------------------------------------ 16
+    # ------------------------------------------------------------------ 15
     ('Soporte y versión', 'Información de la versión y cómo informar de errores', [
         ('h', 'Versión'),
-        ('p', 'Puedes ver la versión exacta en **Ajustes → Acerca de Atlas**: número de versión, identificador de compilación y fecha. Este manual corresponde a la versión **0.0.0** (compilación 177e067, 1 de diciembre de 2026) más las funciones de cuenta y Premium indicadas como «próximamente».'),
+        ('p', 'Puedes ver la versión exacta en **Ajustes → Acerca de Atlas**: número de versión, identificador de compilación y fecha. Este manual corresponde a la versión **0.0.0** de diciembre de 2026.'),
         ('img', S + 'settings/24e-ajustes-acerca-de-atlas.webp', 'Ajustes → Acerca de Atlas.', {'width': 0.6}),
         ('h', 'Informar de un error'),
         ('p', 'Cuando informes de un problema, indica:'),

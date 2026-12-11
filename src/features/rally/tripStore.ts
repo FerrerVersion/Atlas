@@ -21,18 +21,6 @@ export const TRIP_NAME_MAX = 60
 /** Aviso para la lista del historial: algo se ha guardado, renombrado o borrado. */
 export const TRIPS_CHANGED = 'atlas:trips-changed'
 export const tripsChanged = () => window.dispatchEvent(new Event(TRIPS_CHANGED))
-
-/**
- * Cambios del historial para quien quiera seguirlos (la sincronización opcional): se avisa
- * tras guardar, renombrar o borrar. `remote` = el cambio viene de la nube (no se reenvía).
- */
-export type TripMutation = { op: 'save' | 'delete'; id: string; remote: boolean }
-const mutationListeners = new Set<(m: TripMutation) => void>()
-export function onTripMutation(fn: (m: TripMutation) => void): () => void {
-  mutationListeners.add(fn)
-  return () => mutationListeners.delete(fn)
-}
-const emit = (m: TripMutation) => mutationListeners.forEach((l) => l(m))
 export const MAX_TRIPS = 300
 
 export interface SavedTrip {
@@ -216,12 +204,12 @@ export async function getTrip(id: string): Promise<SavedTrip | null> {
   return sanitizeTrip(await db().get(`trip:${id}`))
 }
 
-export function saveTrip(trip: SavedTrip, opts: { remote?: boolean } = {}): Promise<void> {
+export function saveTrip(trip: SavedTrip): Promise<void> {
   return serial(async () => {
     await db().set(`trip:${trip.id}`, trip)
     const index = (await listTrips()).filter((s) => s.id !== trip.id)
     await db().set('index', [summaryOf(trip), ...index].slice(0, MAX_TRIPS))
-  }).then(() => emit({ op: 'save', id: trip.id, remote: !!opts.remote }))
+  })
 }
 
 export function renameTrip(id: string, name: string): Promise<SavedTrip | null> {
@@ -235,30 +223,25 @@ export function renameTrip(id: string, name: string): Promise<SavedTrip | null> 
       (await listTrips()).map((s) => (s.id === id ? { ...s, name } : s)),
     )
     return next
-  }).then((next) => {
-    if (next) emit({ op: 'save', id, remote: false })
-    return next
   })
 }
 
-export function deleteTrip(id: string, opts: { remote?: boolean } = {}): Promise<void> {
+export function deleteTrip(id: string): Promise<void> {
   return serial(async () => {
     await db().del(`trip:${id}`)
     await db().set(
       'index',
       (await listTrips()).filter((s) => s.id !== id),
     )
-  }).then(() => emit({ op: 'delete', id, remote: !!opts.remote }))
+  })
 }
 
 /** Borra todos los recorridos guardados (el recorrido en curso y lo demás no se tocan). */
 export function deleteAllTrips(): Promise<void> {
-  let ids: string[] = []
   return serial(async () => {
-    ids = (await listTrips()).map((t) => t.id)
     for (const k of await db().keys()) if (k.startsWith('trip:')) await db().del(k)
     await db().set('index', [])
-  }).then(() => ids.forEach((id) => emit({ op: 'delete', id, remote: false })))
+  })
 }
 
 /** Espacio aproximado (bytes) de los recorridos guardados, leyéndolos del almacén. */
